@@ -2,6 +2,18 @@
 
 A multi-tenant SaaS where organizations sign up, create events, design a public landing page with a visual builder, build a custom registration form, sell (free) tickets with capacity limits, publish the event at a readable URL, and manage participants. Built with the **MERN stack** (MongoDB, Express, React, Node.js).
 
+## Live demo
+
+**https://eventora-szo3.onrender.com** (free Render instance: the first visit after it has been idle can take up to a minute to wake up; data resets to the demo set on every restart)
+
+| | |
+|---|---|
+| Organizer login | https://eventora-szo3.onrender.com/login (`demo@eventora.dev` / `Demo@1234`) |
+| Example event page | https://eventora-szo3.onrender.com/event/techfest-2027 |
+| Admin console | https://eventora-szo3.onrender.com/admin/login (`admin@eventora.dev` / `Admin@1234`) |
+
+### Running locally
+
 | | |
 |---|---|
 | **Public site** | `http://localhost:5173` |
