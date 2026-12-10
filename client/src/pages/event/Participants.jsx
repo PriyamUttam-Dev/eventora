@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 import toast from 'react-hot-toast';
 import { ChevronLeft, ChevronRight, Download, FileText, Filter, Search, Trash2, UserRound, Users, X } from 'lucide-react';
 import { Badge, Button, ConfirmDialog, EmptyState, ErrorState, Modal, Skeleton } from '../../components/ui';
@@ -61,7 +61,7 @@ export default function Participants() {
 
   return (
     <div className="card overflow-hidden">
-      <div className="flex flex-col gap-3 border-b border-slate-100 p-4 lg:flex-row lg:items-center">
+      <div className="flex flex-col gap-3 border-b border-neutral-100 p-4 lg:flex-row lg:items-center">
         <div className="relative flex-1">
           <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-faint" />
           <input className="input pl-10" placeholder="Search by name, email, phone or registration ID" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
@@ -97,7 +97,7 @@ export default function Participants() {
         <>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[720px] text-left text-sm">
-              <thead className="bg-slate-50 text-xs font-bold uppercase tracking-wider text-ink-muted">
+              <thead className="bg-neutral-50 text-xs font-bold uppercase tracking-wider text-ink-muted">
                 <tr>
                   <th className="px-5 py-3">Participant</th>
                   <th className="px-5 py-3">Phone</th>
@@ -108,10 +108,10 @@ export default function Participants() {
               </thead>
               <tbody className={loading ? 'opacity-50 transition' : 'transition'}>
                 {data.items.map((r, i) => (
-                  <motion.tr key={r._id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: i * 0.02 }} onClick={() => setSelected(r)} className="cursor-pointer border-t border-slate-100 transition hover:bg-brand-50/40">
+                  <motion.tr key={r._id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: i * 0.02 }} onClick={() => setSelected(r)} className="cursor-pointer border-t border-neutral-100 transition hover:bg-brand-50/40">
                     <td className="px-5 py-3">
                       <div className="flex items-center gap-3">
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-100 to-violet-100 text-xs font-bold text-brand-700">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-xs font-bold text-neutral-700">
                           {r.fullName.split(' ').map((w) => w[0]).slice(0, 2).join('')}
                         </span>
                         <div className="min-w-0">
@@ -129,7 +129,7 @@ export default function Participants() {
               </tbody>
             </table>
           </div>
-          <div className="flex items-center justify-between border-t border-slate-100 px-5 py-3 text-sm">
+          <div className="flex items-center justify-between border-t border-neutral-100 px-5 py-3 text-sm">
             <span className="text-ink-muted">
               {data.total} participant{data.total === 1 ? '' : 's'}{filtered && ' found'}
             </span>
@@ -145,7 +145,7 @@ export default function Participants() {
       <Modal side open={Boolean(selected)} onClose={() => setSelected(null)} title={selected?.fullName} description={selected && `Registered ${fmtDateTime(selected.createdAt)}`}>
         {selected && (
           <div className="space-y-6">
-            <div className="flex items-center gap-4 rounded-2xl bg-gradient-to-br from-brand-50 to-violet-50 p-4">
+            <div className="flex items-center gap-4 rounded-xl bg-neutral-50 p-4 shadow-input">
               <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white text-brand-600 shadow-soft"><UserRound className="h-6 w-6" /></span>
               <div>
                 <p className="font-mono text-sm font-bold text-ink">{selected.registrationId}</p>
@@ -155,7 +155,7 @@ export default function Participants() {
                 </div>
               </div>
             </div>
-            <dl className="divide-y divide-slate-100">
+            <dl className="divide-y divide-neutral-100">
               {[['Full name', selected.fullName], ['Email', selected.email], ['Phone', selected.phone]].map(([k, v]) => (
                 <div key={k} className="grid grid-cols-3 gap-3 py-3 text-sm">
                   <dt className="font-semibold text-ink-muted">{k}</dt>

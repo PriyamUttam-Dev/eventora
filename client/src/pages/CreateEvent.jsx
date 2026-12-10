@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'motion/react';
 import clsx from 'clsx';
 import toast from 'react-hot-toast';
 import { ArrowLeft, ArrowRight, CalendarClock, Check, FileText, Image as ImageIcon, Rocket, Ticket, UserRound } from 'lucide-react';
@@ -78,7 +78,7 @@ export default function CreateEvent() {
       <div className="grid gap-6 lg:grid-cols-[260px_1fr]">
         {/* stepper */}
         <nav className="card h-fit p-3">
-          <div className="mb-3 h-1.5 overflow-hidden rounded-full bg-slate-100 lg:hidden">
+          <div className="mb-3 h-1.5 overflow-hidden rounded-full bg-neutral-100 lg:hidden">
             <motion.div className="h-full bg-brand-500" animate={{ width: `${((step + 1) / STEPS.length) * 100}%` }} />
           </div>
           <ol className="flex gap-2 overflow-x-auto lg:flex-col lg:gap-1">
@@ -87,8 +87,8 @@ export default function CreateEvent() {
               const active = i === step;
               return (
                 <li key={s.key} className="shrink-0">
-                  <button onClick={() => (i < step ? go(i) : i === step + 1 ? go(i) : null)} className={clsx('flex w-full items-center gap-3 rounded-xl p-2.5 text-left transition', active ? 'bg-brand-50' : 'hover:bg-slate-50')}>
-                    <span className={clsx('flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition', done ? 'bg-mint text-white' : active ? 'bg-brand-500 text-white shadow-glow' : 'bg-slate-100 text-ink-muted')}>
+                  <button onClick={() => (i < step ? go(i) : i === step + 1 ? go(i) : null)} className={clsx('flex w-full items-center gap-3 rounded-xl p-2.5 text-left transition', active ? 'bg-brand-50' : 'hover:bg-neutral-50')}>
+                    <span className={clsx('flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition', done ? 'bg-emerald-600 text-white' : active ? 'bg-neutral-900 text-white shadow-button' : 'bg-white text-ink-muted shadow-input')}>
                       {done ? <Check className="h-4 w-4" /> : <s.icon className="h-4 w-4" />}
                     </span>
                     <span className="hidden lg:block">
@@ -103,7 +103,7 @@ export default function CreateEvent() {
         </nav>
 
         <div className="card overflow-hidden">
-          <div className="border-b border-slate-100 px-6 py-5">
+          <div className="border-b border-neutral-100 px-6 py-5">
             <h2 className="text-lg font-bold text-ink">{STEPS[step].title}</h2>
             <p className="text-sm text-ink-muted">{STEPS[step].desc}</p>
           </div>
@@ -121,7 +121,7 @@ export default function CreateEvent() {
               </motion.div>
             </AnimatePresence>
           </div>
-          <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50/60 px-6 py-4">
+          <div className="flex items-center justify-between border-t border-neutral-100 bg-neutral-50/60 px-6 py-4">
             <Button variant="ghost" icon={ArrowLeft} onClick={() => (step ? go(step - 1) : navigate(-1))}>
               {step ? 'Back' : 'Cancel'}
             </Button>

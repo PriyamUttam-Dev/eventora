@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 import { CalendarDays, Flag, MapPin, Users } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { api, assetUrl, getErrorMessage } from '../../lib/api';
@@ -80,7 +80,7 @@ export function EventPage({ event, landing = event.landing, tickets = event.tick
                     <span style={{ color: 'var(--ev-muted)' }}>{capacityPct}% booked</span>
                   </div>
                   <div className="mt-2 h-2 overflow-hidden rounded-full" style={{ background: 'var(--ev-border)' }}>
-                    <motion.div initial={{ width: 0 }} whileInView={{ width: `${capacityPct}%` }} viewport={{ once: true }} transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }} className="h-full rounded-full" style={{ background: 'linear-gradient(90deg,var(--ev-primary),var(--ev-accent))' }} />
+                    <motion.div initial={{ width: 0 }} whileInView={{ width: `${capacityPct}%` }} viewport={{ once: true }} transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }} className="h-full rounded-full" style={{ background: 'var(--ev-primary)' }} />
                   </div>
                 </div>
               </div>

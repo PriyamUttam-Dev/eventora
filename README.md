@@ -86,7 +86,8 @@ Open http://localhost:5173.
 | Auth | **JWT in httpOnly cookies + bcrypt** | Stateless sessions. The token can't be read by JavaScript, which protects it from XSS. Organizers and the admin use separate cookies. |
 | Frontend | **React 19 + Vite + React Router** | Fast dev server, code-split routes (lazy loading), and one shared `EventPage` component that renders the public page, the full preview and the builder's live preview. |
 | Styling | **Tailwind CSS** | A consistent design system (brand palette, shadows, radii), easy responsive design, and small CSS output. |
-| Motion | **Framer Motion** | Page and step transitions, animated counters, layout animations for tabs and drag-and-drop. Respects `prefers-reduced-motion`. |
+| UI components | **Aceternity UI** (copy-paste, ported to JSX) | Sidebar, resizable navbar, bento grid, timeline, focus cards, infinite moving cards, flip words, background ripple, file upload, animated tooltip, input hover glow. Lives in `client/src/components/aceternity/`. Neutral palette, solid colours, no gradient buttons. |
+| Motion | **Motion** (`motion/react`, formerly Framer Motion) | Page and step transitions, animated counters, layout animations for tabs and drag-and-drop, and the Aceternity components. Respects `prefers-reduced-motion`. |
 | Other | `@dnd-kit` (drag-and-drop), `recharts` (charts), `qrcode` + `pdfkit` (QR tickets and PDF), `nodemailer` (email), `multer` (uploads), `helmet` + `express-rate-limit` (security) | |
 
 ---

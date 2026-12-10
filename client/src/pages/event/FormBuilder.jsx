@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'motion/react';
 import clsx from 'clsx';
 import toast from 'react-hot-toast';
 import {
@@ -133,7 +133,7 @@ export default function FormBuilder() {
   return (
     <div className="grid gap-6 xl:grid-cols-[1fr_440px]">
       <div className="card overflow-hidden">
-        <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+        <div className="flex items-center justify-between border-b border-neutral-100 px-5 py-4">
           <div>
             <h2 className="font-bold text-ink">Form fields</h2>
             <p className="text-xs text-ink-muted">{fields.length} fields · drag to reorder</p>
@@ -154,11 +154,11 @@ export default function FormBuilder() {
               const open = openKey === f.key;
               const core = CORE_KEYS.includes(f.key);
               return (
-                <div className={clsx('mb-2 overflow-hidden rounded-xl border bg-white transition', isDragging ? 'border-brand-300 shadow-lift' : 'border-slate-200')}>
+                <div className={clsx('mb-2 overflow-hidden rounded-xl border bg-white transition', isDragging ? 'border-brand-300 shadow-lift' : 'border-neutral-200')}>
                   <div className="flex items-center gap-1 pr-2">
                     <button {...handle} className="cursor-grab touch-none px-2 py-3.5 text-ink-faint hover:text-ink" aria-label="Drag to reorder"><GripVertical className="h-4 w-4" /></button>
                     <button onClick={() => setOpenKey(open ? null : f.key)} className="flex min-w-0 flex-1 items-center gap-3 py-2.5 text-left">
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-ink-soft"><Icon className="h-4 w-4" /></span>
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-neutral-100 text-ink-soft"><Icon className="h-4 w-4" /></span>
                       <span className="min-w-0">
                         <span className="block truncate text-sm font-semibold text-ink">
                           {f.label || 'Untitled field'} {f.required && <span className="text-rose-500">*</span>}
@@ -176,7 +176,7 @@ export default function FormBuilder() {
                   <AnimatePresence initial={false}>
                     {open && (
                       <motion.div initial={{ height: 0 }} animate={{ height: 'auto' }} exit={{ height: 0 }} className="overflow-hidden">
-                        <div className="border-t border-slate-100 bg-slate-50/40 p-4"><FieldEditor field={f} onChange={update} /></div>
+                        <div className="border-t border-neutral-100 bg-neutral-50/40 p-4"><FieldEditor field={f} onChange={update} /></div>
                       </motion.div>
                     )}
                   </AnimatePresence>
@@ -190,7 +190,7 @@ export default function FormBuilder() {
 
       <div className="xl:sticky xl:top-6 xl:self-start">
         <div className="card overflow-hidden">
-          <div className="border-b border-slate-100 px-5 py-3">
+          <div className="border-b border-neutral-100 px-5 py-3">
             <p className="text-sm font-bold text-ink">Live preview</p>
             <p className="text-xs text-ink-muted">Exactly how participants will see it, in your page theme.</p>
           </div>
@@ -208,7 +208,7 @@ export default function FormBuilder() {
           {FIELD_TYPES.map((t) => {
             const Icon = TYPE_ICONS[t.icon];
             return (
-              <button key={t.value} onClick={() => add({ label: t.label, type: t.value })} className="flex items-center gap-2.5 rounded-xl border border-slate-200 p-3 text-left text-sm font-semibold text-ink transition hover:border-brand-300 hover:bg-brand-50/40">
+              <button key={t.value} onClick={() => add({ label: t.label, type: t.value })} className="flex items-center gap-2.5 rounded-xl border border-neutral-200 p-3 text-left text-sm font-semibold text-ink transition hover:border-brand-300 hover:bg-brand-50/40">
                 <Icon className="h-4 w-4 text-brand-500" /> {t.label}
               </button>
             );
@@ -217,7 +217,7 @@ export default function FormBuilder() {
         <h3 className="mb-2 mt-6 text-xs font-bold uppercase tracking-wider text-ink-muted">Common questions</h3>
         <div className="flex flex-wrap gap-2">
           {FIELD_PRESETS.map((p) => (
-            <button key={p.label} onClick={() => add(p)} className="rounded-full border border-slate-200 px-3 py-1.5 text-sm font-semibold text-ink-soft transition hover:border-brand-300 hover:text-brand-700">
+            <button key={p.label} onClick={() => add(p)} className="rounded-full border border-neutral-200 px-3 py-1.5 text-sm font-semibold text-ink-soft transition hover:border-brand-300 hover:text-brand-700">
               + {p.label}
             </button>
           ))}

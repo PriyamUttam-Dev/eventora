@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 import clsx from 'clsx';
 import { CalendarPlus, Plus, Search } from 'lucide-react';
 import { PageHeader } from '../components/layout/AppShell';
@@ -27,7 +27,7 @@ export default function EventsList() {
       <PageHeader title="Events" description="Every event your organization has created." actions={<Button to="/dashboard/events/new" icon={Plus}>Create event</Button>} />
 
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="scrollbar-thin flex gap-1 overflow-x-auto rounded-xl bg-white p-1 shadow-soft ring-1 ring-slate-200/80">
+        <div className="scrollbar-thin flex gap-1 overflow-x-auto rounded-xl bg-white p-1 shadow-soft ring-1 ring-neutral-200/80">
           {TABS.map((t) => (
             <button key={t.value} onClick={() => setStatus(t.value)} className={clsx('relative whitespace-nowrap rounded-lg px-3.5 py-1.5 text-sm font-semibold transition', status === t.value ? 'text-white' : 'text-ink-muted hover:text-ink')}>
               {status === t.value && <motion.span layoutId="events-tab" className="absolute inset-0 rounded-lg bg-ink" transition={{ type: 'spring', damping: 28, stiffness: 320 }} />}

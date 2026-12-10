@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 import { ArrowLeft, CalendarDays, Check, Download, MapPin, Ticket } from 'lucide-react';
 import { Button, ErrorState, PageLoader } from '../components/ui';
 import { LogoMark } from '../components/layout/Logo';
@@ -58,13 +58,13 @@ export default function TicketPage() {
   return (
     <div className="relative min-h-screen overflow-hidden bg-canvas px-4 py-10">
       {party && <Confetti />}
-      <div className="absolute inset-x-0 top-0 -z-0 h-72" style={{ background: `linear-gradient(135deg, ${color}, ${color}AA)` }} />
+      <div className="absolute inset-x-0 top-0 -z-0 h-72" style={{ background: color }} />
       <div className="relative mx-auto max-w-lg">
         <Link to={`/event/${event.slug}`} className="mb-6 inline-flex items-center gap-1.5 text-sm font-semibold text-white/90 hover:text-white">
           <ArrowLeft className="h-4 w-4" /> Back to event
         </Link>
 
-        <motion.div initial={{ opacity: 0, y: 30, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }} className="overflow-hidden rounded-3xl bg-white shadow-lift">
+        <motion.div initial={{ opacity: 0, y: 30, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }} className="overflow-hidden rounded-2xl bg-white shadow-lift">
           <div className="relative px-7 pb-8 pt-7 text-center">
             <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', delay: 0.25, damping: 12 }} className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500 text-white shadow-[0_10px_30px_-8px_rgba(16,185,129,.7)]">
               <Check className="h-8 w-8" strokeWidth={3} />
@@ -83,7 +83,7 @@ export default function TicketPage() {
               <p className="flex items-center gap-2"><CalendarDays className="h-4 w-4" style={{ color }} /> {fmtRange(event.startsAt, event.endsAt)}</p>
               <p className="flex items-center gap-2"><MapPin className="h-4 w-4" style={{ color }} /> {event.mode === 'online' ? 'Online — link shared by email' : [event.venue?.name, event.venue?.city].filter(Boolean).join(', ')}</p>
             </div>
-            <div className="grid grid-cols-2 gap-3 rounded-2xl bg-slate-50 p-4 text-sm">
+            <div className="grid grid-cols-2 gap-3 rounded-2xl bg-neutral-50 p-4 text-sm">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wider text-ink-muted">Attendee</p>
                 <p className="mt-0.5 font-bold text-ink">{r.fullName}</p>
@@ -95,7 +95,7 @@ export default function TicketPage() {
             </div>
           </div>
 
-          <div className="relative border-t-2 border-dashed border-slate-200 px-7 py-7 text-center">
+          <div className="relative border-t-2 border-dashed border-neutral-200 px-7 py-7 text-center">
             <span className="absolute -left-4 -top-4 h-8 w-8 rounded-full bg-canvas" />
             <span className="absolute -right-4 -top-4 h-8 w-8 rounded-full bg-canvas" />
             <motion.img initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.4 }} src={qr} alt="Ticket QR code" className="mx-auto h-48 w-48 rounded-xl" />

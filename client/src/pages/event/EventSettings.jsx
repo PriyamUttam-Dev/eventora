@@ -48,8 +48,8 @@ export default function EventSettings() {
         <h2 className="flex items-center gap-2 text-lg font-bold text-ink"><Link2 className="h-5 w-5 text-brand-500" /> Public URL</h2>
         <p className="mb-4 text-sm text-ink-muted">Changing it breaks links you have already shared.</p>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
-          <div className="flex flex-1 items-stretch overflow-hidden rounded-xl border border-slate-200 focus-within:border-brand-500 focus-within:ring-4 focus-within:ring-brand-500/10">
-            <span className="flex items-center bg-slate-50 px-3 text-sm text-ink-muted">{window.location.host}/event/</span>
+          <div className="flex flex-1 items-stretch overflow-hidden rounded-xl border border-neutral-200 focus-within:border-brand-500 focus-within:ring-4 focus-within:ring-brand-500/10">
+            <span className="flex items-center bg-neutral-50 px-3 text-sm text-ink-muted">{window.location.host}/event/</span>
             <input className="flex-1 px-3 py-2.5 text-sm outline-none" value={slug} onChange={(e) => setSlug(e.target.value)} />
           </div>
           <Button onClick={saveSlug} loading={saving} disabled={slug === event.slug}>Save URL</Button>
@@ -69,7 +69,7 @@ export default function EventSettings() {
 
       <section className="card border-rose-200 p-6">
         <h2 className="text-lg font-bold text-rose-700">Danger zone</h2>
-        <div className="mt-4 divide-y divide-slate-100">
+        <div className="mt-4 divide-y divide-neutral-100">
           <div className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="font-semibold text-ink">Cancel event</p>

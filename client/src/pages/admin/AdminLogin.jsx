@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 import toast from 'react-hot-toast';
 import { Lock, Mail, ShieldCheck } from 'lucide-react';
 import { Button, Input } from '../../components/ui';
@@ -26,19 +26,22 @@ export default function AdminLogin() {
   }
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-ink px-4">
-      <div className="absolute -left-20 top-10 h-96 w-96 animate-float-slow rounded-full bg-brand-500/30 blur-3xl" />
-      <div className="absolute -right-20 bottom-0 h-96 w-96 animate-float rounded-full bg-grape/30 blur-3xl" />
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="relative w-full max-w-md rounded-3xl bg-white p-8 shadow-lift">
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-neutral-950 px-4">
+      <div
+        className="absolute inset-0 opacity-70"
+        style={{ backgroundSize: '40px 40px', backgroundImage: 'linear-gradient(to right, #262626 1px, transparent 1px), linear-gradient(to bottom, #262626 1px, transparent 1px)' }}
+      />
+      <div className="pointer-events-none absolute inset-0 bg-neutral-950 [mask-image:radial-gradient(ellipse_at_center,transparent_20%,black)]" />
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="relative w-full max-w-md rounded-2xl bg-white p-8 shadow-input">
         <Logo />
-        <div className="mt-8 flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-grape"><ShieldCheck className="h-4 w-4" /> Platform admin</div>
-        <h1 className="mt-2 text-2xl font-extrabold text-ink">Admin console</h1>
+        <div className="mt-8 flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-neutral-500"><ShieldCheck className="h-4 w-4" /> Platform admin</div>
+        <h1 className="mt-2 text-2xl font-bold text-ink">Admin console</h1>
         <form onSubmit={submit} className="mt-6 space-y-4">
           <Input label="Email" type="email" icon={Mail} value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required />
           <Input label="Password" type="password" icon={Lock} value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} required />
           <Button type="submit" variant="dark" size="lg" className="w-full" loading={loading}>Sign in</Button>
         </form>
-        <button type="button" onClick={() => setForm({ email: 'admin@eventora.dev', password: 'Admin@1234' })} className="mt-4 w-full text-center text-xs font-semibold text-brand-600 hover:underline">
+        <button type="button" onClick={() => setForm({ email: 'admin@eventora.dev', password: 'Admin@1234' })} className="mt-4 w-full text-center text-xs font-semibold text-neutral-600 hover:underline">
           Fill demo admin credentials
         </button>
       </motion.div>

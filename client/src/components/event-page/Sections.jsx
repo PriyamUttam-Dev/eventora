@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'motion/react';
+import { Timeline } from '../aceternity/timeline';
 import {
   Coffee, ExternalLink, Gift, Globe, Heart, Mail, MapPin, Mic, Minus, Navigation, Phone, Plus, Rocket, Sparkles, Star, Trophy, Users,
 } from 'lucide-react';
@@ -38,7 +39,7 @@ function SectionHeading({ title, index, template }) {
   return (
     <div className="mb-12 text-center">
       <h2 className="text-3xl font-bold tracking-tight sm:text-4xl" style={{ fontFamily: 'var(--ev-heading)' }}>{title}</h2>
-      <span className="mx-auto mt-4 block h-1 w-14 rounded-full" style={{ background: 'linear-gradient(90deg,var(--ev-primary),var(--ev-accent))' }} />
+      <span className="mx-auto mt-4 block h-1 w-14 rounded-full" style={{ background: 'var(--ev-primary)' }} />
     </div>
   );
 }
@@ -99,29 +100,24 @@ function Highlights({ data }) {
 
 function Schedule({ data }) {
   const items = (data.items || []).filter((i) => i.title);
+  // Aceternity Timeline: sticky time labels and a scroll-driven progress line in the event's primary colour.
+  const timeline = items.map((item) => ({
+    title: item.time || '—',
+    content: (
+      <div className="p-5" style={card}>
+        <h3 className="text-lg font-bold" style={{ fontFamily: 'var(--ev-heading)' }}>{item.title}</h3>
+        {item.speaker && (
+          <p className="mt-1 flex items-center gap-1.5 text-sm font-medium" style={{ color: 'var(--ev-accent)' }}>
+            <Mic className="h-3.5 w-3.5" /> {item.speaker}
+          </p>
+        )}
+        {item.description && <p className="mt-2 text-sm leading-relaxed" style={{ color: 'var(--ev-muted)' }}>{item.description}</p>}
+      </div>
+    ),
+  }));
   return (
-    <div className="relative mx-auto max-w-3xl">
-      <div className="absolute bottom-2 left-[19px] top-2 w-px sm:left-[107px]" style={{ background: 'var(--ev-border)' }} />
-      <ol className="space-y-6">
-        {items.map((item, i) => (
-          <motion.li key={i} {...reveal} transition={{ ...reveal.transition, delay: i * 0.05 }} className="relative flex gap-5 sm:gap-8">
-            <div className="hidden w-20 shrink-0 pt-4 text-right text-sm font-bold tabular-nums sm:block" style={{ color: 'var(--ev-primary)' }}>
-              {item.time}
-            </div>
-            <span className="relative z-10 mt-4 h-[10px] w-[10px] shrink-0 translate-x-[14px] rounded-full ring-4 sm:translate-x-0" style={{ background: 'var(--ev-primary)', '--tw-ring-color': 'var(--ev-primary-soft)' }} />
-            <div className="flex-1 p-5" style={card}>
-              {item.time && <div className="mb-1 text-xs font-bold sm:hidden" style={{ color: 'var(--ev-primary)' }}>{item.time}</div>}
-              <h3 className="font-bold" style={{ fontFamily: 'var(--ev-heading)' }}>{item.title}</h3>
-              {item.speaker && (
-                <p className="mt-1 flex items-center gap-1.5 text-sm font-medium" style={{ color: 'var(--ev-accent)' }}>
-                  <Mic className="h-3.5 w-3.5" /> {item.speaker}
-                </p>
-              )}
-              {item.description && <p className="mt-2 text-sm" style={{ color: 'var(--ev-muted)' }}>{item.description}</p>}
-            </div>
-          </motion.li>
-        ))}
-      </ol>
+    <div className="mx-auto max-w-4xl" style={{ '--tl-bg': 'var(--ev-bg)' }}>
+      <Timeline data={timeline} compact lineColor="var(--ev-primary)" titleClassName="!text-[color:var(--ev-primary)] tabular-nums" />
     </div>
   );
 }
@@ -143,7 +139,7 @@ function Speakers({ data }) {
                   {s.name.split(' ').map((w) => w[0]).slice(0, 2).join('')}
                 </div>
               )}
-              <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/40 to-transparent opacity-0 transition group-hover:opacity-100" />
+              <div className="absolute inset-x-0 bottom-0 h-1/3 bg-black/30 opacity-0 transition group-hover:opacity-100" />
             </div>
             <h3 className="mt-4 font-bold" style={{ fontFamily: 'var(--ev-heading)' }}>{s.name}</h3>
             <p className="text-sm" style={{ color: 'var(--ev-muted)' }}>{[s.role, s.company].filter(Boolean).join(' · ')}</p>

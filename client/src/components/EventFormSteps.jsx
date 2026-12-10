@@ -1,5 +1,5 @@
 import clsx from 'clsx';
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 import { Globe, MapPin, MonitorSmartphone, Plus, Trash2 } from 'lucide-react';
 import { Button, ImageUpload, Input, Select, Textarea, Toggle } from './ui';
 import { EVENT_CATEGORIES, EVENT_MODES } from '../lib/constants';
@@ -136,7 +136,7 @@ export function ScheduleStep({ form, set, errors }) {
             const Icon = MODE_ICONS[m.value];
             const active = form.mode === m.value;
             return (
-              <motion.button key={m.value} type="button" whileTap={{ scale: 0.98 }} onClick={() => set('mode', m.value)} className={clsx('rounded-xl border-2 p-4 text-left transition', active ? 'border-brand-500 bg-brand-50/60' : 'border-slate-200 hover:border-slate-300')}>
+              <motion.button key={m.value} type="button" whileTap={{ scale: 0.98 }} onClick={() => set('mode', m.value)} className={clsx('rounded-xl border-2 p-4 text-left transition', active ? 'border-brand-500 bg-brand-50/60' : 'border-neutral-200 hover:border-neutral-300')}>
                 <Icon className={clsx('h-5 w-5', active ? 'text-brand-600' : 'text-ink-muted')} />
                 <p className="mt-2 text-sm font-bold text-ink">{m.label}</p>
                 <p className="text-xs text-ink-muted">{m.hint}</p>
@@ -147,7 +147,7 @@ export function ScheduleStep({ form, set, errors }) {
       </div>
 
       {form.mode !== 'online' && (
-        <div className="grid gap-4 rounded-2xl border border-slate-200 bg-slate-50/60 p-4 sm:grid-cols-2">
+        <div className="grid gap-4 rounded-2xl border border-neutral-200 bg-neutral-50/60 p-4 sm:grid-cols-2">
           <Input label="Venue name" required value={form.venue.name} onChange={(e) => set('venue.name', e.target.value)} error={errors['venue.name']} placeholder="Bangalore International Exhibition Centre" />
           <Input label="City" value={form.venue.city} onChange={(e) => set('venue.city', e.target.value)} placeholder="Bengaluru" />
           <Input wrapperClassName="sm:col-span-2" label="Address" value={form.venue.address} onChange={(e) => set('venue.address', e.target.value)} placeholder="Street, area, PIN" />
@@ -219,7 +219,7 @@ export function TicketsStep({ form, set, errors }) {
     <div className="space-y-6">
       <div className="space-y-3">
         {form.tickets.map((t, i) => (
-          <motion.div key={t._id || i} layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className={clsx('rounded-2xl border bg-white p-4', t.isActive === false ? 'border-dashed border-slate-300 opacity-70' : 'border-slate-200')}>
+          <motion.div key={t._id || i} layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className={clsx('rounded-2xl border bg-white p-4', t.isActive === false ? 'border-dashed border-neutral-300 opacity-70' : 'border-neutral-200')}>
             <div className="grid gap-3 sm:grid-cols-[1.2fr_0.6fr_auto] sm:items-start">
               <Input label="Category name" value={t.name} onChange={(e) => update(i, { name: e.target.value })} error={errors[`tickets.${i}.name`]} placeholder="Student Pass" maxLength={60} />
               <Input label="Seats" type="number" min={t.sold || 1} value={t.quantity} onChange={(e) => update(i, { quantity: e.target.value })} error={errors[`tickets.${i}.quantity`]} />
@@ -245,7 +245,7 @@ export function TicketsStep({ form, set, errors }) {
         )}
       </div>
 
-      <div className="grid gap-4 rounded-2xl border border-slate-200 bg-slate-50/60 p-4 sm:grid-cols-3">
+      <div className="grid gap-4 rounded-2xl border border-neutral-200 bg-neutral-50/60 p-4 sm:grid-cols-3">
         <Input
           label="Max registrations (event)"
           type="number"

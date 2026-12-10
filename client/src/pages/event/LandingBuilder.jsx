@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'motion/react';
 import clsx from 'clsx';
 import toast from 'react-hot-toast';
 import { ArrowDown, ArrowUp, ChevronDown, Eye, EyeOff, GripVertical, LayoutTemplate, Monitor, Palette, Plus, Save, Smartphone, Trash2, Type } from 'lucide-react';
@@ -91,7 +91,7 @@ export default function LandingBuilder() {
     <div className="grid gap-5 xl:grid-cols-[430px_1fr]">
       {/* ---------------- editor ---------------- */}
       <div className="card flex flex-col overflow-hidden xl:h-[calc(100vh-150px)] xl:min-h-[640px]">
-        <div className="flex border-b border-slate-100 p-1.5">
+        <div className="flex border-b border-neutral-100 p-1.5">
           {PANELS.map((p) => (
             <button key={p.key} onClick={() => setPanel(p.key)} className={clsx('relative flex flex-1 items-center justify-center gap-1.5 rounded-lg py-2 text-sm font-semibold transition', panel === p.key ? 'text-brand-700' : 'text-ink-muted hover:text-ink')}>
               {panel === p.key && <motion.span layoutId="builder-panel" className="absolute inset-0 rounded-lg bg-brand-50" />}
@@ -117,7 +117,7 @@ export default function LandingBuilder() {
                       const open = openId === s.id;
                       const empty = !sectionHasContent(s, event);
                       return (
-                        <div className={clsx('mb-2 overflow-hidden rounded-xl border bg-white transition', isDragging ? 'border-brand-300 shadow-lift' : 'border-slate-200', s.visible === false && 'opacity-60')}>
+                        <div className={clsx('mb-2 overflow-hidden rounded-xl border bg-white transition', isDragging ? 'border-brand-300 shadow-lift' : 'border-neutral-200', s.visible === false && 'opacity-60')}>
                           <div className="flex items-center gap-1 pr-1.5">
                             <button {...handle} className="cursor-grab touch-none px-2 py-3 text-ink-faint hover:text-ink active:cursor-grabbing" aria-label="Drag to reorder">
                               <GripVertical className="h-4 w-4" />
@@ -130,9 +130,9 @@ export default function LandingBuilder() {
                               </span>
                               <ChevronDown className={clsx('ml-auto h-4 w-4 shrink-0 text-ink-faint transition', open && 'rotate-180')} />
                             </button>
-                            <button className="rounded p-1.5 text-ink-faint hover:bg-slate-100 hover:text-ink disabled:opacity-30" disabled={i === 0} onClick={() => setSections(move(sections, i, i - 1))} aria-label="Move up"><ArrowUp className="h-3.5 w-3.5" /></button>
-                            <button className="rounded p-1.5 text-ink-faint hover:bg-slate-100 hover:text-ink disabled:opacity-30" disabled={i === sections.length - 1} onClick={() => setSections(move(sections, i, i + 1))} aria-label="Move down"><ArrowDown className="h-3.5 w-3.5" /></button>
-                            <button className="rounded p-1.5 text-ink-faint hover:bg-slate-100 hover:text-ink" onClick={() => updateSection({ ...s, visible: s.visible === false })} aria-label={s.visible === false ? 'Show section' : 'Hide section'} title={s.visible === false ? 'Hidden' : 'Visible'}>
+                            <button className="rounded p-1.5 text-ink-faint hover:bg-neutral-100 hover:text-ink disabled:opacity-30" disabled={i === 0} onClick={() => setSections(move(sections, i, i - 1))} aria-label="Move up"><ArrowUp className="h-3.5 w-3.5" /></button>
+                            <button className="rounded p-1.5 text-ink-faint hover:bg-neutral-100 hover:text-ink disabled:opacity-30" disabled={i === sections.length - 1} onClick={() => setSections(move(sections, i, i + 1))} aria-label="Move down"><ArrowDown className="h-3.5 w-3.5" /></button>
+                            <button className="rounded p-1.5 text-ink-faint hover:bg-neutral-100 hover:text-ink" onClick={() => updateSection({ ...s, visible: s.visible === false })} aria-label={s.visible === false ? 'Show section' : 'Hide section'} title={s.visible === false ? 'Hidden' : 'Visible'}>
                               {s.visible === false ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                             </button>
                             <button className="rounded p-1.5 text-ink-faint hover:bg-rose-50 hover:text-rose-600" onClick={() => setSections(sections.filter((x) => x.id !== s.id))} aria-label="Delete section"><Trash2 className="h-3.5 w-3.5" /></button>
@@ -140,7 +140,7 @@ export default function LandingBuilder() {
                           <AnimatePresence initial={false}>
                             {open && (
                               <motion.div initial={{ height: 0 }} animate={{ height: 'auto' }} exit={{ height: 0 }} transition={{ duration: 0.22 }} className="overflow-hidden">
-                                <div className="border-t border-slate-100 bg-slate-50/40 p-4">
+                                <div className="border-t border-neutral-100 bg-neutral-50/40 p-4">
                                   <SectionEditor section={s} onChange={updateSection} />
                                 </div>
                               </motion.div>
@@ -173,7 +173,7 @@ export default function LandingBuilder() {
           </AnimatePresence>
         </div>
 
-        <div className="flex items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/70 px-4 py-3">
+        <div className="flex items-center justify-between gap-3 border-t border-neutral-100 bg-neutral-50/70 px-4 py-3">
           <span className={clsx('flex items-center gap-1.5 text-xs font-semibold', dirty ? 'text-amber-600' : 'text-emerald-600')}>
             <span className={clsx('h-2 w-2 rounded-full', dirty ? 'animate-pulse bg-amber-500' : 'bg-emerald-500')} />
             {dirty ? 'Unsaved changes' : 'All changes saved'}
@@ -186,14 +186,14 @@ export default function LandingBuilder() {
       </div>
 
       {/* ---------------- live preview ---------------- */}
-      <div className="card flex flex-col overflow-hidden bg-slate-100 xl:h-[calc(100vh-150px)] xl:min-h-[640px]">
-        <div className="flex items-center justify-between border-b border-slate-200 bg-white px-4 py-2.5">
+      <div className="card flex flex-col overflow-hidden bg-neutral-100 xl:h-[calc(100vh-150px)] xl:min-h-[640px]">
+        <div className="flex items-center justify-between border-b border-neutral-200 bg-white px-4 py-2.5">
           <div className="flex items-center gap-2">
             <span className="relative flex h-2 w-2"><span className="absolute h-2 w-2 animate-ping rounded-full bg-emerald-400" /><span className="h-2 w-2 rounded-full bg-emerald-500" /></span>
             <span className="text-sm font-bold text-ink">Live preview</span>
           </div>
           <div className="flex items-center gap-2">
-            <div className="flex rounded-lg bg-slate-100 p-0.5">
+            <div className="flex rounded-lg bg-neutral-100 p-0.5">
               {[['desktop', Monitor], ['mobile', Smartphone]].map(([d, I]) => (
                 <button key={d} onClick={() => setDevice(d)} className={clsx('rounded-md p-1.5 transition', device === d ? 'bg-white text-ink shadow-sm' : 'text-ink-muted')} aria-label={`${d} preview`}>
                   <I className="h-4 w-4" />
@@ -218,7 +218,7 @@ export default function LandingBuilder() {
             const Icon = SECTION_ICONS[meta.icon] || LayoutTemplate;
             const exists = sections.some((s) => s.type === type);
             return (
-              <motion.button key={type} whileHover={{ y: -2 }} onClick={() => addSection(type)} className="flex items-start gap-3 rounded-xl border border-slate-200 p-4 text-left transition hover:border-brand-300 hover:shadow-soft">
+              <motion.button key={type} whileHover={{ y: -2 }} onClick={() => addSection(type)} className="flex items-start gap-3 rounded-xl border border-neutral-200 p-4 text-left transition hover:border-brand-300 hover:shadow-soft">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600"><Icon className="h-5 w-5" /></span>
                 <span>
                   <span className="block text-sm font-bold text-ink">{meta.label}</span>

@@ -41,7 +41,7 @@ export default function Profile() {
       <PageHeader title="Organization profile" description="Shown on your event pages and confirmation emails." />
       <form onSubmit={save} className="card max-w-2xl space-y-5 p-6">
         <div className="flex items-center gap-4">
-          <label className="relative flex h-20 w-20 cursor-pointer items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50 hover:border-brand-300">
+          <label className="relative flex h-20 w-20 cursor-pointer items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-neutral-200 bg-neutral-50 hover:border-brand-300">
             {preview ? <img src={preview} alt="" className="h-full w-full object-cover" /> : <span className="text-xs font-semibold text-ink-muted">Logo</span>}
             <input type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={(e) => setLogo(e.target.files?.[0] || null)} />
           </label>

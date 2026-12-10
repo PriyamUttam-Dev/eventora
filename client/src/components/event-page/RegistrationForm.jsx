@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'motion/react';
 import { CheckCircle2, Loader2, Lock } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { api, getErrorMessage, getFieldErrors } from '../../lib/api';

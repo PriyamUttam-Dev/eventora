@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { Link, NavLink, Outlet, useParams } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 import clsx from 'clsx';
 import toast from 'react-hot-toast';
 import { ArrowLeft, Copy, ExternalLink, Eye, Globe, EyeOff } from 'lucide-react';
@@ -60,7 +60,7 @@ export default function EventWorkspace() {
       <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="card mb-6 overflow-hidden">
         <div className="flex flex-col gap-5 p-5 md:flex-row md:items-center">
           <div className="h-20 w-full shrink-0 overflow-hidden rounded-xl md:w-32">
-            {event.banner ? <img src={assetUrl(event.banner)} alt="" className="h-full w-full object-cover" /> : <div className="h-full w-full bg-gradient-to-br from-brand-500 to-grape" />}
+            {event.banner ? <img src={assetUrl(event.banner)} alt="" className="h-full w-full object-cover" /> : <div className="h-full w-full bg-neutral-100 dot-grid" />}
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
@@ -70,16 +70,16 @@ export default function EventWorkspace() {
             </div>
             <p className="mt-1 text-sm text-ink-muted">{fmtRange(event.startsAt, event.endsAt)}</p>
             <div className="mt-2 flex items-center gap-2">
-              <code className="truncate rounded-lg bg-slate-100 px-2 py-1 text-xs text-ink-soft">{url.replace(/^https?:\/\//, '')}</code>
+              <code className="truncate rounded-lg bg-neutral-100 px-2 py-1 text-xs text-ink-soft">{url.replace(/^https?:\/\//, '')}</code>
               <button
                 onClick={() => navigator.clipboard.writeText(url).then(() => toast.success('Link copied'))}
-                className="rounded-lg p-1.5 text-ink-muted hover:bg-slate-100 hover:text-ink"
+                className="rounded-lg p-1.5 text-ink-muted hover:bg-neutral-100 hover:text-ink"
                 aria-label="Copy public link"
               >
                 <Copy className="h-3.5 w-3.5" />
               </button>
               {isLive && (
-                <a href={url} target="_blank" rel="noreferrer" className="rounded-lg p-1.5 text-ink-muted hover:bg-slate-100 hover:text-ink" aria-label="Open public page">
+                <a href={url} target="_blank" rel="noreferrer" className="rounded-lg p-1.5 text-ink-muted hover:bg-neutral-100 hover:text-ink" aria-label="Open public page">
                   <ExternalLink className="h-3.5 w-3.5" />
                 </a>
               )}
@@ -106,7 +106,7 @@ export default function EventWorkspace() {
             <strong>Taken down by the platform admin.</strong> {event.moderation.reason}
           </div>
         )}
-        <nav className="scrollbar-thin flex gap-1 overflow-x-auto border-t border-slate-100 px-3">
+        <nav className="scrollbar-thin flex gap-1 overflow-x-auto border-t border-neutral-100 px-3">
           {TABS.map((t) => (
             <NavLink
               key={t.to}

@@ -1,12 +1,13 @@
 import { useOutletContext } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 import clsx from 'clsx';
 import { Armchair, CheckCircle2, Circle, Eye, Lock, LockOpen, Percent, Users } from 'lucide-react';
 import { Button, ErrorState, Skeleton, StatCard } from '../../components/ui';
 import { TrendChart } from '../../components/TrendChart';
 import { useApi } from '../../hooks/useApi';
 
-const BAR_COLORS = ['from-brand-500 to-sky-400', 'from-grape to-fuchsia-400', 'from-coral to-amber-400', 'from-emerald-500 to-teal-400', 'from-slate-600 to-slate-400'];
+// Solid, calm category colours (first bar is the strongest).
+const BAR_COLORS = ['bg-neutral-900', 'bg-brand-600', 'bg-neutral-500', 'bg-emerald-600', 'bg-neutral-300'];
 
 export default function EventOverview() {
   const { event, registrationState, runAction, busy } = useOutletContext();
@@ -61,8 +62,8 @@ export default function EventOverview() {
                         <span className="text-base font-extrabold text-ink">{t.sold}</span> / {t.quantity} · {t.remaining} left
                       </span>
                     </div>
-                    <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-slate-100">
-                      <motion.div initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: 1, delay: i * 0.1, ease: [0.16, 1, 0.3, 1] }} className={clsx('h-full rounded-full bg-gradient-to-r', BAR_COLORS[i % BAR_COLORS.length])} />
+                    <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-neutral-100">
+                      <motion.div initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: 1, delay: i * 0.1, ease: [0.16, 1, 0.3, 1] }} className={clsx('h-full rounded-full', BAR_COLORS[i % BAR_COLORS.length])} />
                     </div>
                   </div>
                 );
@@ -102,7 +103,7 @@ export default function EventOverview() {
           <ul className="mt-4 space-y-2.5">
             {checklist.map((c) => (
               <li key={c.label} className="flex items-center gap-3 text-sm">
-                {c.done ? <CheckCircle2 className="h-5 w-5 text-mint" /> : <Circle className="h-5 w-5 text-slate-300" />}
+                {c.done ? <CheckCircle2 className="h-5 w-5 text-mint" /> : <Circle className="h-5 w-5 text-neutral-300" />}
                 <span className={clsx(c.done ? 'text-ink-muted line-through' : 'font-semibold text-ink')}>{c.label}</span>
               </li>
             ))}

@@ -47,7 +47,7 @@ export function FramePreview({ device = 'desktop', children }) {
   return (
     <div ref={boxRef} className="relative h-full w-full overflow-hidden">
       <div
-        className={mobile ? 'mx-auto mt-3 overflow-hidden rounded-[2.2rem] shadow-2xl ring-[10px] ring-slate-800' : 'origin-top-left'}
+        className={mobile ? 'mx-auto mt-3 overflow-hidden rounded-[2.2rem] shadow-2xl ring-[10px] ring-neutral-800' : 'origin-top-left'}
         style={mobile ? { width, height } : { width, height, transform: `scale(${scale})` }}
       >
         <iframe ref={frameRef} title="Live preview" className="h-full w-full border-0 bg-white" style={{ width, height }} />

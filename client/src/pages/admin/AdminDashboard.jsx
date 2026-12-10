@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 import clsx from 'clsx';
 import toast from 'react-hot-toast';
 import { Building2, CalendarDays, Flag, LogOut, ShieldAlert, ShieldCheck, Users } from 'lucide-react';
@@ -65,7 +65,7 @@ export default function AdminDashboard() {
 
   return (
     <div className="min-h-screen bg-canvas">
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-neutral-200 bg-white/90 backdrop-blur">
         <div className="container-page flex h-16 items-center justify-between">
           <div className="flex items-center gap-3">
             <Logo to="/admin" />
@@ -87,7 +87,7 @@ export default function AdminDashboard() {
         </div>
 
         <div className="card mt-6 overflow-hidden">
-          <div className="flex gap-1 border-b border-slate-100 p-2">
+          <div className="flex gap-1 border-b border-neutral-100 p-2">
             {[['orgs', 'Organizations'], ['events', 'All events'], ['reported', `Reported (${o?.reported ?? 0})`]].map(([k, label]) => (
               <button key={k} onClick={() => setTab(k)} className={clsx('relative rounded-lg px-4 py-2 text-sm font-semibold', tab === k ? 'text-brand-700' : 'text-ink-muted hover:text-ink')}>
                 {tab === k && <motion.span layoutId="admin-tab" className="absolute inset-0 rounded-lg bg-brand-50" />}
@@ -99,12 +99,12 @@ export default function AdminDashboard() {
           <div className="overflow-x-auto">
             {tab === 'orgs' ? (
               <table className="w-full min-w-[720px] text-left text-sm">
-                <thead className="bg-slate-50 text-xs font-bold uppercase tracking-wider text-ink-muted">
+                <thead className="bg-neutral-50 text-xs font-bold uppercase tracking-wider text-ink-muted">
                   <tr><th className="px-5 py-3">Organization</th><th className="px-5 py-3">Events</th><th className="px-5 py-3">Registrations</th><th className="px-5 py-3">Joined</th><th className="px-5 py-3">Status</th><th className="px-5 py-3" /></tr>
                 </thead>
                 <tbody>
                   {(orgs.data?.organizations || []).map((org) => (
-                    <tr key={org._id} className="border-t border-slate-100">
+                    <tr key={org._id} className="border-t border-neutral-100">
                       <td className="px-5 py-3"><p className="font-semibold text-ink">{org.name}</p><p className="text-xs text-ink-muted">{org.email}</p></td>
                       <td className="px-5 py-3">{org.eventCount}</td>
                       <td className="px-5 py-3">{org.registrationCount}</td>
@@ -121,12 +121,12 @@ export default function AdminDashboard() {
               </table>
             ) : (
               <table className="w-full min-w-[820px] text-left text-sm">
-                <thead className="bg-slate-50 text-xs font-bold uppercase tracking-wider text-ink-muted">
+                <thead className="bg-neutral-50 text-xs font-bold uppercase tracking-wider text-ink-muted">
                   <tr><th className="px-5 py-3">Event</th><th className="px-5 py-3">Organization</th><th className="px-5 py-3">Date</th><th className="px-5 py-3">Registrations</th><th className="px-5 py-3">Status</th><th className="px-5 py-3" /></tr>
                 </thead>
                 <tbody>
                   {shownEvents.map((ev) => (
-                    <tr key={ev._id} className="border-t border-slate-100 align-top">
+                    <tr key={ev._id} className="border-t border-neutral-100 align-top">
                       <td className="px-5 py-3">
                         <a href={`/event/${ev.slug}`} target="_blank" rel="noreferrer" className="font-semibold text-ink hover:text-brand-600">{ev.name}</a>
                         {ev.reports?.length > 0 && (

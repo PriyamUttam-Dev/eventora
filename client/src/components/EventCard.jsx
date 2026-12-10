@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 import { CalendarDays, MapPin, Users } from 'lucide-react';
 import { StatusBadge } from './ui';
 import { assetUrl } from '../lib/api';
@@ -14,7 +14,7 @@ export function EventCard({ event, index = 0 }) {
           {event.banner ? (
             <img src={assetUrl(event.banner)} alt="" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" loading="lazy" />
           ) : (
-            <div className="h-full w-full bg-gradient-to-br from-brand-500 via-grape to-coral" />
+            <div className="h-full w-full bg-neutral-100 dot-grid" />
           )}
           <div className="absolute left-3 top-3">
             <StatusBadge status={event.status} takenDown={event.moderation?.takenDown} />
@@ -31,8 +31,8 @@ export function EventCard({ event, index = 0 }) {
               <span className="flex items-center gap-1 text-ink-soft"><Users className="h-3.5 w-3.5" /> {event.registeredCount} / {event.maxRegistrations}</span>
               <span className="text-ink-muted">{pct}%</span>
             </div>
-            <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-100">
-              <motion.div initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: 0.9, delay: 0.2 + index * 0.05 }} className="h-full rounded-full bg-gradient-to-r from-brand-500 to-grape" />
+            <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-neutral-100">
+              <motion.div initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: 0.9, delay: 0.2 + index * 0.05 }} className="h-full rounded-full bg-neutral-900" />
             </div>
           </div>
         </div>

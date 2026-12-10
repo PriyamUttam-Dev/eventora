@@ -1,34 +1,33 @@
-import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import dayjs from 'dayjs';
 
 function ChartTooltip({ active, payload }) {
   if (!active || !payload?.length) return null;
   const p = payload[0].payload;
   return (
-    <div className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs shadow-lift">
-      <p className="font-semibold text-ink-muted">{dayjs(p.date).format('ddd, D MMM')}</p>
+    <div className="rounded-lg bg-white px-3 py-2 text-xs shadow-input">
+      <p className="font-medium text-ink-muted">{dayjs(p.date).format('ddd, D MMM')}</p>
       <p className="mt-0.5 text-sm font-bold text-ink">{p.count} registration{p.count === 1 ? '' : 's'}</p>
     </div>
   );
 }
 
-/** Registrations-over-time area chart (bonus feature). */
+/** Registrations-per-day bar chart (bonus feature). Solid neutral bars; today is highlighted in the accent colour. */
 export function TrendChart({ data, height = 240 }) {
+  const last = data.length - 1;
   return (
     <ResponsiveContainer width="100%" height={height}>
-      <AreaChart data={data} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
-        <defs>
-          <linearGradient id="trendFill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#2F6BFF" stopOpacity={0.28} />
-            <stop offset="100%" stopColor="#2F6BFF" stopOpacity={0} />
-          </linearGradient>
-        </defs>
-        <CartesianGrid vertical={false} stroke="#EEF1F6" />
-        <XAxis dataKey="date" tickFormatter={(d) => dayjs(d).format('D MMM')} tick={{ fontSize: 11, fill: '#94A3B8' }} axisLine={false} tickLine={false} minTickGap={24} />
-        <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#94A3B8' }} axisLine={false} tickLine={false} />
-        <Tooltip content={<ChartTooltip />} cursor={{ stroke: '#B9CCFF', strokeDasharray: 4 }} />
-        <Area type="monotone" dataKey="count" stroke="#2F6BFF" strokeWidth={2.5} fill="url(#trendFill)" animationDuration={1200} />
-      </AreaChart>
+      <BarChart data={data} margin={{ top: 8, right: 8, left: -18, bottom: 0 }} barCategoryGap="22%">
+        <CartesianGrid vertical={false} stroke="#f0f0f0" />
+        <XAxis dataKey="date" tickFormatter={(d) => dayjs(d).format('D MMM')} tick={{ fontSize: 11, fill: '#a3a3a3' }} axisLine={false} tickLine={false} minTickGap={24} />
+        <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#a3a3a3' }} axisLine={false} tickLine={false} />
+        <Tooltip content={<ChartTooltip />} cursor={{ fill: '#f5f5f5' }} />
+        <Bar dataKey="count" radius={[4, 4, 0, 0]} animationDuration={700}>
+          {data.map((d, i) => (
+            <Cell key={d.date} fill={i === last ? '#2563EB' : '#171717'} />
+          ))}
+        </Bar>
+      </BarChart>
     </ResponsiveContainer>
   );
 }

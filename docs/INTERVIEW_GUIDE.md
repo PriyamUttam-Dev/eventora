@@ -62,7 +62,10 @@ One schema per endpoint describes the shape, types, lengths and cross-field rule
 | qrcode / pdfkit | QR code in email, ticket page and PDF ticket |
 | nanoid-style ID generator, slugify | `EVT-XXXXXXXX` IDs and readable slugs |
 | mongodb-memory-server | Zero-install local DB + isolated test DB |
-| framer-motion | Animations, page/step transitions, animated counters |
+| motion (`motion/react`) | Animations, page/step transitions, animated counters; powers the Aceternity components |
+| Aceternity UI | Copy-paste React components (sidebar, navbar, bento grid, timeline, focus cards, file upload…) ported to JSX in `components/aceternity/` |
+| tailwind-merge + clsx | The `cn()` helper Aceternity components use to merge class names |
+| react-dropzone | Drag-and-drop for the Aceternity file upload |
 | @dnd-kit | Drag-and-drop for sections and form fields (accessible, keyboard support) |
 | recharts | Registration trend charts |
 | react-hot-toast, lucide-react, dayjs, axios | Toasts, icons, dates, HTTP |
@@ -135,10 +138,10 @@ Counting registrations on every page view is slow, and *checking then inserting*
 `GET /api/dashboard` runs the counts in parallel (`Promise.all`): total events, active events (published and not ended), total registrations, upcoming and past events, the 8 most recent registrations, and a 14-day trend using an aggregation (`$match` → `$group` by `$dateToString` day). Missing days are filled with 0 so the chart has no gaps. Days are bucketed in **UTC** on both sides so "today" always appears.
 
 ### Module 3: Event creation
-A 5-step wizard (Basics → Date & venue → Organizer → Media → Tickets), animated with Framer Motion. **Each step is validated before you can continue.** The final `POST /api/events` is validated again on the server. On creation the server generates a unique slug, default form fields (name/email/phone, locked) and a default landing page pre-filled from the event details, so the organizer never starts from a blank page. You land in the landing builder right after.
+A 5-step wizard (Basics → Date & venue → Organizer → Media → Tickets), animated with Motion. **Each step is validated before you can continue.** The final `POST /api/events` is validated again on the server. On creation the server generates a unique slug, default form fields (name/email/phone, locked) and a default landing page pre-filled from the event details, so the organizer never starts from a blank page. You land in the landing builder right after.
 
 ### Module 4: Landing page builder (the most important module)
-* **3 templates**: Aurora (gradient/glass), Spotlight (split hero with image), Minimal (editorial, serif).
+* **3 templates**: Aurora (full-bleed banner under a dark overlay and faint grid), Spotlight (split hero with image), Minimal (editorial, serif).
 * **10 section types**: About, Highlights, Schedule, Speakers, Sponsors, Venue (Google Maps embed), Gallery, FAQs, Contact, Custom.
 * **Add / remove / show-hide / drag-to-reorder** (`@dnd-kit`, also keyboard accessible).
 * **Design panel:** preset palettes or custom colours (primary, accent, background, text), 10 Google Fonts for headings and body, corner radius.
@@ -337,8 +340,9 @@ They use `node:test` (built into Node, no Jest needed), `supertest` (real HTTP c
 * **Shared validation:** `validateAnswers.js` is identical on client and server.
 * **AuthContext** loads `/auth/me` once and guards routes (`RequireAuth` sends logged-out users to /login, `GuestOnly` sends logged-in users to the dashboard).
 * **Performance:** lazy routes, vendor chunk splitting, debounced search (300 ms), skeletons instead of spinners, images with `loading="lazy"`, fonts loaded only when a theme uses them (`useGoogleFont`).
-* **Motion:** Framer Motion for wizard steps, tab underline (`layoutId`), animated stat counters, hero mock-up, confetti on the confirmation page. All of it is disabled under `prefers-reduced-motion`.
-* **Design language:** a clean, light SaaS look with a blue primary (#2F6BFF), soft shadows, rounded cards, Plus Jakarta Sans, and an icon-led sidebar. It's inspired by business-suite apps like Zoho, but with its own palette, logo and layout.
+* **Motion:** Motion (`motion/react`) for wizard steps, tab underline (`layoutId`), animated stat counters, hero mock-up, confetti on the confirmation page. All of it is disabled under `prefers-reduced-motion`.
+* **Design language:** built on [Aceternity UI](https://ui.aceternity.com) components: a neutral palette (near-black #171717 primary buttons with a subtle inset highlight, white cards with a hairline `shadow-input`), Inter, and a single blue accent (#2563EB) used sparingly. No gradient buttons or gradient fills; depth comes from grids, dot patterns and soft shadows instead.
+* **Why Aceternity:** its components are copied into the repo rather than installed, so I own the code, can strip what I don't need (the Tailwind v4-only utilities were rewritten for v3, `@tabler/icons-react` swapped for lucide), and the bundle only carries what's used. Alternatives were shadcn/ui (great primitives, but plainer marketing sections) and Magic UI (similar idea, smaller set).
 
 ---
 
