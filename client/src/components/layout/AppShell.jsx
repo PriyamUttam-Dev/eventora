@@ -1,137 +1,119 @@
 import { useEffect, useState } from 'react';
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { motion } from 'motion/react';
 import clsx from 'clsx';
-import { CalendarDays, ExternalLink, LayoutDashboard, LogOut, Menu, Plus, Settings, X } from 'lucide-react';
-import { Logo } from './Logo';
-import { Button } from '../ui';
+import { CalendarDays, ExternalLink, LayoutDashboard, LogOut, Plus, Settings } from 'lucide-react';
+import { Logo, LogoMark } from './Logo';
+import { Sidebar, SidebarBody, SidebarLink, useSidebar } from '../aceternity/sidebar';
 import { useAuth } from '../../context/AuthContext';
 import { assetUrl } from '../../lib/api';
 
 const NAV = [
-  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, end: true },
-  { to: '/dashboard/events', label: 'Events', icon: CalendarDays },
-  { to: '/dashboard/profile', label: 'Organization', icon: Settings },
+  { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, end: true },
+  { href: '/dashboard/events', label: 'Events', icon: CalendarDays },
+  { href: '/dashboard/events/new', label: 'Create event', icon: Plus, end: true },
+  { href: '/dashboard/profile', label: 'Organization', icon: Settings },
 ];
 
 export function OrgAvatar({ org, className = 'h-9 w-9' }) {
-  if (org?.logo) return <img src={assetUrl(org.logo)} alt="" className={clsx(className, 'rounded-xl object-cover ring-1 ring-slate-200')} />;
+  if (org?.logo) return <img src={assetUrl(org.logo)} alt="" className={clsx(className, 'shrink-0 rounded-lg object-cover ring-1 ring-neutral-200')} />;
   const initials = (org?.name || '?').split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase();
   return (
-    <span className={clsx(className, 'flex items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-grape text-xs font-bold text-white')}>
+    <span className={clsx(className, 'flex shrink-0 items-center justify-center rounded-lg bg-neutral-900 text-xs font-bold text-white')}>
       {initials}
     </span>
   );
 }
 
-function Sidebar({ onNavigate }) {
+/** Logo that shows the full wordmark when the sidebar is open and just the mark when collapsed. */
+function SidebarLogo() {
+  const { open } = useSidebar();
+  return (
+    <Link to="/dashboard" className="flex h-9 items-center gap-2.5 px-1.5">
+      <LogoMark className="h-7 w-7 shrink-0" />
+      <motion.span animate={{ opacity: open ? 1 : 0 }} className={clsx('whitespace-pre text-[17px] font-bold tracking-tight text-ink', !open && 'md:hidden')}>
+        Eventora
+      </motion.span>
+    </Link>
+  );
+}
+
+function SidebarFooter({ onNavigate }) {
   const { org, logout } = useAuth();
+  const { open, animate } = useSidebar();
   const navigate = useNavigate();
+  const expanded = !animate || open;
 
   return (
-    <div className="flex h-full flex-col">
-      <div className="px-5 pb-6 pt-5">
-        <Logo to="/dashboard" />
-      </div>
-      <div className="px-3">
-        <Button to="/dashboard/events/new" className="w-full" icon={Plus} onClick={onNavigate}>
-          Create event
-        </Button>
-      </div>
-      <nav className="mt-6 flex-1 space-y-1 px-3">
-        {NAV.map(({ to, label, icon: Icon, end }) => (
-          <NavLink
-            key={to}
-            to={to}
-            end={end}
-            onClick={onNavigate}
-            className={({ isActive }) =>
-              clsx(
-                'group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition',
-                isActive ? 'bg-brand-50 text-brand-700' : 'text-ink-soft hover:bg-slate-100 hover:text-ink'
-              )
-            }
-          >
-            {({ isActive }) => (
-              <>
-                {isActive && <motion.span layoutId="nav-pill" className="absolute left-0 top-2 h-[calc(100%-16px)] w-1 rounded-r-full bg-brand-500" />}
-                <Icon className="h-[18px] w-[18px]" />
-                {label}
-              </>
-            )}
-          </NavLink>
-        ))}
-        <a href="/" target="_blank" rel="noreferrer" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-ink-soft hover:bg-slate-100">
-          <ExternalLink className="h-[18px] w-[18px]" /> Public site
-        </a>
-      </nav>
-      <div className="m-3 rounded-2xl border border-slate-200 bg-slate-50/80 p-3">
-        <div className="flex items-center gap-3">
-          <OrgAvatar org={org} />
+    <div className="space-y-1 border-t border-neutral-200 pt-3">
+      <a
+        href="/"
+        target="_blank"
+        rel="noreferrer"
+        className="group/sidebar flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900"
+      >
+        <ExternalLink className="h-[18px] w-[18px] shrink-0" />
+        <motion.span animate={{ opacity: expanded ? 1 : 0, display: expanded ? 'inline-block' : 'none' }} className="whitespace-pre font-medium">
+          Public site
+        </motion.span>
+      </a>
+      <div className="flex items-center gap-3 rounded-lg px-1.5 py-1.5">
+        <OrgAvatar org={org} className="h-8 w-8" />
+        <motion.div
+          initial={false}
+          animate={{ opacity: expanded ? 1 : 0 }}
+          className={clsx('min-w-0 flex-1 items-center gap-2', expanded ? 'flex' : 'hidden')}
+        >
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-bold text-ink">{org?.name}</p>
+            <p className="truncate text-sm font-semibold text-ink">{org?.name}</p>
             <p className="truncate text-xs text-ink-muted">{org?.email}</p>
           </div>
           <button
             onClick={async () => {
+              onNavigate?.();
               await logout();
               navigate('/login');
             }}
-            className="rounded-lg p-2 text-ink-muted transition hover:bg-white hover:text-rose-600"
+            className="rounded-md p-1.5 text-ink-muted transition hover:bg-white hover:text-rose-600"
             aria-label="Log out"
             title="Log out"
           >
             <LogOut className="h-4 w-4" />
           </button>
-        </div>
+        </motion.div>
       </div>
     </div>
   );
 }
 
-/** Sidebar layout for every logged-in organizer screen. */
+/** Sidebar layout for every logged-in organizer screen (Aceternity sidebar: collapsed rail, expands on hover). */
 export function AppShell() {
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [open, setOpen] = useState(false);
   const location = useLocation();
+  const close = () => setOpen(false);
 
+  // Close the mobile menu after navigating.
   useEffect(() => {
-    setMobileOpen(false);
+    setOpen(false);
   }, [location.pathname]);
 
   return (
-    <div className="min-h-screen bg-canvas">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-slate-200/80 bg-white lg:block">
-        <Sidebar />
-      </aside>
-
-      <div className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-slate-200 bg-white/90 px-4 backdrop-blur lg:hidden">
-        <Logo to="/dashboard" />
-        <button onClick={() => setMobileOpen(true)} className="rounded-lg p-2 hover:bg-slate-100" aria-label="Open menu">
-          <Menu className="h-5 w-5" />
-        </button>
-      </div>
-
-      <AnimatePresence>
-        {mobileOpen && (
-          <div className="fixed inset-0 z-50 lg:hidden">
-            <motion.div className="absolute inset-0 bg-slate-900/40" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setMobileOpen(false)} />
-            <motion.aside
-              className="absolute inset-y-0 left-0 w-72 bg-white shadow-lift"
-              initial={{ x: -300 }}
-              animate={{ x: 0 }}
-              exit={{ x: -300 }}
-              transition={{ type: 'spring', damping: 30, stiffness: 300 }}
-            >
-              <button onClick={() => setMobileOpen(false)} className="absolute right-3 top-4 rounded-lg p-2 hover:bg-slate-100" aria-label="Close menu">
-                <X className="h-5 w-5" />
-              </button>
-              <Sidebar onNavigate={() => setMobileOpen(false)} />
-            </motion.aside>
+    <div className="flex min-h-screen flex-col bg-canvas md:flex-row">
+      <Sidebar open={open} setOpen={setOpen}>
+        <SidebarBody className="justify-between gap-6 md:sticky md:top-0 md:h-screen" mobileHeader={<Logo to="/dashboard" />}>
+          <div className="flex flex-1 flex-col overflow-y-auto overflow-x-hidden">
+            <SidebarLogo />
+            <nav className="mt-8 flex flex-col gap-1">
+              {NAV.map((link) => (
+                <SidebarLink key={link.href} link={link} end={link.end} onClick={close} />
+              ))}
+            </nav>
           </div>
-        )}
-      </AnimatePresence>
+          <SidebarFooter onNavigate={close} />
+        </SidebarBody>
+      </Sidebar>
 
-      <main className="lg:pl-64">
+      <main className="min-w-0 flex-1">
         <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
           <Outlet />
         </div>
@@ -145,7 +127,7 @@ export function PageHeader({ title, description, actions, eyebrow }) {
     <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div>
         {eyebrow && <p className="eyebrow mb-1.5">{eyebrow}</p>}
-        <h1 className="text-2xl font-extrabold tracking-tight text-ink sm:text-[28px]">{title}</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-[28px]">{title}</h1>
         {description && <p className="mt-1 text-sm text-ink-muted">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}

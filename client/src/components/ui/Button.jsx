@@ -4,19 +4,21 @@ import clsx from 'clsx';
 import { Loader2 } from 'lucide-react';
 
 const VARIANTS = {
-  primary: 'bg-brand-500 text-white shadow-glow hover:bg-brand-600 active:bg-brand-700',
-  dark: 'bg-ink text-white hover:bg-slate-800',
-  secondary: 'bg-white text-ink border border-slate-200 hover:border-slate-300 hover:bg-slate-50 shadow-[0_1px_2px_rgba(15,23,42,.05)]',
-  ghost: 'text-ink-soft hover:bg-slate-100 hover:text-ink',
-  soft: 'bg-brand-50 text-brand-700 hover:bg-brand-100',
+  // Solid, Aceternity-style buttons: black primary with an inset highlight, white secondary with a ring shadow.
+  primary: 'bg-neutral-900 text-white shadow-button hover:bg-neutral-800 hover:-translate-y-px',
+  dark: 'bg-neutral-900 text-white shadow-button hover:bg-neutral-800',
+  accent: 'bg-brand-600 text-white shadow-button hover:bg-brand-700',
+  secondary: 'bg-white text-ink shadow-input hover:bg-neutral-50',
+  ghost: 'text-ink-soft hover:bg-neutral-100 hover:text-ink',
+  soft: 'bg-neutral-100 text-neutral-900 hover:bg-neutral-200',
   danger: 'bg-rose-600 text-white hover:bg-rose-700',
   'danger-soft': 'bg-rose-50 text-rose-700 hover:bg-rose-100',
 };
 
 const SIZES = {
-  sm: 'h-8 px-3 text-xs gap-1.5 rounded-lg',
-  md: 'h-10 px-4 text-sm gap-2 rounded-xl',
-  lg: 'h-12 px-6 text-[15px] gap-2 rounded-xl',
+  sm: 'h-8 px-3 text-xs gap-1.5 rounded-md',
+  md: 'h-10 px-4 text-sm gap-2 rounded-lg',
+  lg: 'h-12 px-6 text-[15px] gap-2 rounded-lg',
   icon: 'h-9 w-9 rounded-lg',
 };
 

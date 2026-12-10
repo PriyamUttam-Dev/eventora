@@ -9,7 +9,7 @@ const COLS = [
 
 export function Footer() {
   return (
-    <footer className="border-t border-slate-200 bg-white">
+    <footer className="border-t border-neutral-200 bg-white">
       <div className="container-page grid gap-10 py-14 md:grid-cols-5">
         <div className="md:col-span-2">
           <Logo />
@@ -34,7 +34,7 @@ export function Footer() {
           </div>
         ))}
       </div>
-      <div className="border-t border-slate-100">
+      <div className="border-t border-neutral-100">
         <div className="container-page flex flex-col items-center justify-between gap-2 py-5 text-xs text-ink-faint sm:flex-row">
           <span>© {new Date().getFullYear()} Eventora. Built with the MERN stack.</span>
           <span>Made for organizers who care about the details.</span>

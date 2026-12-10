@@ -2,7 +2,7 @@ import clsx from 'clsx';
 import { STATUS_META } from '../../lib/constants';
 
 const TONES = {
-  slate: 'bg-slate-100 text-slate-700 ring-slate-200',
+  slate: 'bg-neutral-100 text-neutral-700 ring-neutral-200',
   green: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
   amber: 'bg-amber-50 text-amber-700 ring-amber-200',
   rose: 'bg-rose-50 text-rose-700 ring-rose-200',

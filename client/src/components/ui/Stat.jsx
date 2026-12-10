@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { animate, motion, useInView } from 'framer-motion';
+import { animate, motion, useInView } from 'motion/react';
 import clsx from 'clsx';
 
 /** Counts up from 0 to `value` the first time it scrolls into view. */
@@ -22,11 +22,12 @@ export function AnimatedNumber({ value = 0, duration = 1.1, className }) {
   return <span ref={ref} className={className}>0</span>;
 }
 
+// Monochrome tiles; `accent` only tints the small icon so cards stay calm.
 const ACCENTS = {
-  blue: 'from-brand-500 to-sky-400',
-  coral: 'from-coral to-amber-400',
-  mint: 'from-emerald-500 to-teal-400',
-  grape: 'from-grape to-fuchsia-400',
+  blue: 'text-brand-600',
+  coral: 'text-orange-600',
+  mint: 'text-emerald-600',
+  grape: 'text-violet-600',
 };
 
 export function StatCard({ label, value, icon: Icon, accent = 'blue', hint, index = 0 }) {
@@ -38,16 +39,15 @@ export function StatCard({ label, value, icon: Icon, accent = 'blue', hint, inde
       whileHover={{ y: -3 }}
       className="card relative overflow-hidden p-5"
     >
-      <div className={clsx('absolute -right-6 -top-6 h-24 w-24 rounded-full bg-gradient-to-br opacity-10', ACCENTS[accent])} />
       <div className="flex items-center justify-between">
-        <span className="text-sm font-semibold text-ink-muted">{label}</span>
+        <span className="text-sm font-medium text-ink-muted">{label}</span>
         {Icon && (
-          <span className={clsx('flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-soft', ACCENTS[accent])}>
+          <span className={clsx('flex h-9 w-9 items-center justify-center rounded-lg border border-neutral-200 bg-neutral-50', ACCENTS[accent])}>
             <Icon className="h-4 w-4" />
           </span>
         )}
       </div>
-      <div className="mt-3 text-3xl font-extrabold tracking-tight text-ink">
+      <div className="mt-3 text-3xl font-bold tracking-tight text-ink">
         {typeof value === 'number' ? <AnimatedNumber value={value} /> : value}
       </div>
       {hint && <p className="mt-1 text-xs text-ink-muted">{hint}</p>}

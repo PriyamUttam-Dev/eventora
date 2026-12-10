@@ -69,7 +69,7 @@ export default function Signup() {
     <AuthLayout title="Create your organization" subtitle="Free forever. Your dashboard is ready in seconds.">
       <form onSubmit={submit} noValidate className="space-y-4">
         <div className="flex items-center gap-4">
-          <label className="group relative flex h-16 w-16 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50 transition hover:border-brand-300">
+          <label className="group relative flex h-16 w-16 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-neutral-200 bg-neutral-50 transition hover:border-brand-300">
             {logo ? <img src={logoPreview} alt="" className="h-full w-full object-cover" /> : <ImagePlus className="h-5 w-5 text-brand-500" />}
             <input
               type="file"
@@ -98,7 +98,7 @@ export default function Signup() {
             {form.password && (
               <div className="mt-2 flex gap-1">
                 {[0, 1, 2, 3].map((i) => (
-                  <span key={i} className={`h-1 flex-1 rounded-full transition ${i < s ? ['bg-rose-400', 'bg-amber-400', 'bg-sky-400', 'bg-emerald-500'][s - 1] : 'bg-slate-200'}`} />
+                  <span key={i} className={`h-1 flex-1 rounded-full transition ${i < s ? ['bg-rose-400', 'bg-amber-400', 'bg-sky-400', 'bg-emerald-500'][s - 1] : 'bg-neutral-200'}`} />
                 ))}
               </div>
             )}

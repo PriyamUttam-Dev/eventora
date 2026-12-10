@@ -49,11 +49,11 @@ export default function Login() {
       <button
         type="button"
         onClick={() => setForm({ email: 'demo@eventora.dev', password: 'Demo@1234' })}
-        className="mt-5 flex w-full items-center gap-3 rounded-xl border border-dashed border-brand-200 bg-brand-50/60 p-3.5 text-left transition hover:bg-brand-50"
+        className="mt-5 flex w-full items-center gap-3 rounded-lg border border-dashed border-neutral-300 bg-neutral-50 p-3.5 text-left transition hover:bg-neutral-100"
       >
-        <Sparkles className="h-5 w-5 shrink-0 text-brand-500" />
+        <Sparkles className="h-5 w-5 shrink-0 text-neutral-700" />
         <span className="text-sm">
-          <span className="block font-bold text-brand-700">Use the demo organization</span>
+          <span className="block font-semibold text-neutral-900">Use the demo organization</span>
           <span className="text-ink-muted">demo@eventora.dev · Demo@1234</span>
         </span>
       </button>
