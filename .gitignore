@@ -1,0 +1,22 @@
+# dependencies
+node_modules/
+
+# secrets — only the .env.example files are committed
+.env
+.env.*
+!.env.example
+
+# build output
+client/dist/
+
+# local data: embedded MongoDB files and uploaded images
+server/.data/
+server/uploads/*
+!server/uploads/.gitkeep
+
+# logs / OS / editor
+*.log
+.DS_Store
+.vscode/
+.idea/
+coverage/
