@@ -5,7 +5,7 @@ import { Lock, Mail, Sparkles } from 'lucide-react';
 import { AuthLayout } from './AuthLayout';
 import { Button, Input } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
-import { getErrorMessage } from '../lib/api';
+import { getErrorMessage, getFieldErrors } from '../lib/api';
 import { EMAIL_RE } from '../lib/validateAnswers';
 
 export default function Login() {
@@ -30,6 +30,12 @@ export default function Login() {
       toast.success(`Welcome back, ${org.name}`);
       navigate(location.state?.from || '/dashboard', { replace: true });
     } catch (err) {
+      const info = getFieldErrors(err);
+      if (info.code === 'EMAIL_NOT_VERIFIED') {
+        toast(getErrorMessage(err), { icon: '✉️' });
+        navigate(`/verify-email?email=${encodeURIComponent(info.email || form.email)}`);
+        return;
+      }
       toast.error(getErrorMessage(err));
     } finally {
       setLoading(false);
@@ -40,7 +46,14 @@ export default function Login() {
     <AuthLayout title="Welcome back" subtitle="Sign in to manage your events and registrations.">
       <form onSubmit={submit} noValidate className="space-y-5">
         <Input label="Work email" type="email" icon={Mail} autoComplete="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} error={errors.email} placeholder="you@organization.com" />
-        <Input label="Password" type="password" icon={Lock} autoComplete="current-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} error={errors.password} placeholder="••••••••" />
+        <div>
+          <Input label="Password" type="password" icon={Lock} autoComplete="current-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} error={errors.password} placeholder="••••••••" />
+          <div className="mt-2 text-right">
+            <Link to={`/forgot-password${EMAIL_RE.test(form.email) ? `?email=${encodeURIComponent(form.email)}` : ''}`} className="text-xs font-medium text-neutral-600 hover:text-neutral-900 hover:underline">
+              Forgot password?
+            </Link>
+          </div>
+        </div>
         <Button type="submit" size="lg" className="w-full" loading={loading}>
           Sign in
         </Button>

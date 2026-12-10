@@ -43,6 +43,9 @@ export const env = {
   COOKIE_SAMESITE: process.env.COOKIE_SAMESITE || 'lax',
   COOKIE_SECURE: process.env.COOKIE_SECURE ? process.env.COOKIE_SECURE === 'true' : isProd,
 
+  // HTTPS email APIs (work on hosts that block SMTP ports, like Render's free plan). First one set wins.
+  BREVO_API_KEY: process.env.BREVO_API_KEY || '',
+  RESEND_API_KEY: process.env.RESEND_API_KEY || '',
   SMTP_HOST: process.env.SMTP_HOST || '',
   SMTP_PORT: Number(process.env.SMTP_PORT) || 587,
   SMTP_USER: process.env.SMTP_USER || '',

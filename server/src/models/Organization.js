@@ -12,6 +12,8 @@ const organizationSchema = new mongoose.Schema(
     description: { type: String, default: '', maxlength: 1000 },
     website: { type: String, default: '' },
     isActive: { type: Boolean, default: true },
+    // Set once the owner enters the code we emailed. Accounts created before this field existed have no value and count as verified.
+    emailVerified: { type: Boolean, default: false },
     lastLoginAt: Date,
   },
   { timestamps: true }

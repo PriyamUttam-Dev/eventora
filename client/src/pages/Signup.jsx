@@ -54,9 +54,9 @@ export default function Signup() {
 
     setLoading(true);
     try {
-      await signup(fd);
-      toast.success('Your organization is ready!');
-      navigate('/dashboard');
+      const { email } = await signup(fd);
+      toast.success('Check your inbox for a 6-digit code');
+      navigate(`/verify-email?email=${encodeURIComponent(email)}`);
     } catch (err) {
       setErrors(getFieldErrors(err));
       toast.error(getErrorMessage(err));

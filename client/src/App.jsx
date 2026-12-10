@@ -8,6 +8,8 @@ import { PageLoader } from './components/ui';
 const Home = lazy(() => import('./pages/Home'));
 const Login = lazy(() => import('./pages/Login'));
 const Signup = lazy(() => import('./pages/Signup'));
+const VerifyEmail = lazy(() => import('./pages/VerifyEmail'));
+const ForgotPassword = lazy(() => import('./pages/ForgotPassword'));
 const Dashboard = lazy(() => import('./pages/Dashboard'));
 const EventsList = lazy(() => import('./pages/EventsList'));
 const CreateEvent = lazy(() => import('./pages/CreateEvent'));
@@ -43,6 +45,8 @@ export default function App() {
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<GuestOnly><Login /></GuestOnly>} />
         <Route path="/signup" element={<GuestOnly><Signup /></GuestOnly>} />
+        <Route path="/verify-email" element={<GuestOnly><VerifyEmail /></GuestOnly>} />
+        <Route path="/forgot-password" element={<GuestOnly><ForgotPassword /></GuestOnly>} />
 
         {/* Public, no login */}
         <Route path="/event/:slug" element={<PublicEvent />} />

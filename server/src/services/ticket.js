@@ -7,6 +7,11 @@ export function ticketUrl(registrationId) {
   return `${env.PUBLIC_APP_URL.replace(/\/$/, '')}/r/${registrationId}`;
 }
 
+/** Public PNG of the QR code, used in emails (most email APIs can't send inline cid: images). */
+export function qrImageUrl(registrationId) {
+  return `${env.PUBLIC_APP_URL.replace(/\/$/, '')}/api/public/registrations/${registrationId}/qr.png`;
+}
+
 export function qrDataUrl(registrationId) {
   return QRCode.toDataURL(ticketUrl(registrationId), { margin: 1, width: 360, color: { dark: '#0F172A' } });
 }

@@ -1,6 +1,7 @@
 # Render Blueprint: one free web service that serves both the API and the built React app.
-# Out of the box it runs a throwaway embedded MongoDB (demo data is re-seeded on every boot).
-# For persistent data, add a MONGO_URI (MongoDB Atlas) in the Render dashboard and set DEMO_EMBEDDED_DB to false.
+# Set MONGO_URI (MongoDB Atlas) for persistent data; without it a throwaway embedded MongoDB is used.
+# Set BREVO_API_KEY (or RESEND_API_KEY) + MAIL_FROM so OTP and ticket emails reach real inboxes.
+# Render's free plan blocks SMTP ports, so email goes over these HTTPS APIs instead.
 services:
   - type: web
     name: eventora
@@ -21,3 +22,9 @@ services:
         value: "true"
       - key: SEED_ON_EMPTY
         value: "true"
+      - key: MONGO_URI
+        sync: false
+      - key: BREVO_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        sync: false

@@ -76,6 +76,7 @@ export async function seedDemoData({ onlyIfEmpty = false } = {}) {
     email: 'demo@eventora.dev',
     phone: '+91 98765 43210',
     password: 'Demo@1234',
+    emailVerified: true,
     description: 'A community of 12,000+ developers, designers and founders running conferences, hackathons and meetups across India.',
     website: 'https://example.com',
   });
@@ -84,6 +85,7 @@ export async function seedDemoData({ onlyIfEmpty = false } = {}) {
     email: 'arts@eventora.dev',
     phone: '+91 99887 76655',
     password: 'Demo@1234',
+    emailVerified: true,
     description: 'Independent music and arts collective.',
   });
 

@@ -6,7 +6,7 @@ import { getRegistrationState, ticketRemaining } from '../utils/registrationStat
 import { validateAnswers } from '../utils/validateAnswers.js';
 import { createRegistration } from '../services/registrationService.js';
 import { sendRegistrationEmail } from '../services/mailer.js';
-import { qrDataUrl, streamTicketPdf } from '../services/ticket.js';
+import { qrDataUrl, streamTicketPdf, qrBuffer } from '../services/ticket.js';
 
 // Only these statuses have a public page. Drafts and unpublished events 404.
 const VISIBLE = { status: { $in: ['published', 'cancelled'] }, 'moderation.takenDown': { $ne: true } };
@@ -133,6 +133,13 @@ export async function downloadTicket(req, res) {
   const event = await Event.findById(reg.event);
   if (!event) throw ApiError.notFound('Registration not found');
   await streamTicketPdf(res, reg, event);
+}
+
+// GET /api/public/registrations/:registrationId/qr.png — QR image used by confirmation emails
+export async function ticketQr(req, res) {
+  const reg = await Registration.exists({ registrationId: req.params.registrationId.toUpperCase() });
+  if (!reg) throw ApiError.notFound('Registration not found');
+  res.set('Cache-Control', 'public, max-age=86400').type('png').send(await qrBuffer(req.params.registrationId.toUpperCase()));
 }
 
 // POST /api/public/events/:slug/report

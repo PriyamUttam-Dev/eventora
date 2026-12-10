@@ -7,7 +7,7 @@ import morgan from 'morgan';
 import cookieParser from 'cookie-parser';
 import { env } from './config/env.js';
 import routes from './routes/index.js';
-import { UPLOAD_DIR } from './middleware/upload.js';
+import { UPLOAD_DIR, serveUpload } from './middleware/upload.js';
 import { errorHandler, notFound } from './middleware/errorHandler.js';
 
 export function createApp() {
@@ -36,7 +36,8 @@ export function createApp() {
   app.use(cookieParser());
   if (!env.isTest) app.use(morgan(env.isProd ? 'combined' : 'dev'));
 
-  app.use('/uploads', express.static(UPLOAD_DIR, { maxAge: '7d', index: false }));
+  app.get('/uploads/:name', (req, res, next) => serveUpload(req, res, next).catch(next));
+  app.use('/uploads', express.static(UPLOAD_DIR, { maxAge: '7d', index: false }));  // files uploaded before GridFS
   app.use('/api', routes);
   app.use('/api', notFound);
 

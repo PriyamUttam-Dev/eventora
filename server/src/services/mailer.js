@@ -1,12 +1,27 @@
 import nodemailer from 'nodemailer';
 import { env } from '../config/env.js';
-import { qrBuffer, ticketUrl } from './ticket.js';
+import { ApiError } from '../utils/ApiError.js';
+import { qrBuffer, qrImageUrl, ticketUrl } from './ticket.js';
 
 let transporterPromise = null;
 
+/** "Eventora <no-reply@x.com>" -> { name: 'Eventora', email: 'no-reply@x.com' } */
+function parseFrom(from) {
+  const m = /^\s*"?([^"<]*?)"?\s*<([^>]+)>\s*$/.exec(from);
+  return m ? { name: m[1].trim() || 'Eventora', email: m[2].trim() } : { name: 'Eventora', email: from.trim() };
+}
+
+/** Which delivery method is active, for logs and the health check. */
+export function mailProvider() {
+  if (env.BREVO_API_KEY) return 'brevo';
+  if (env.RESEND_API_KEY) return 'resend';
+  if (env.SMTP_HOST) return 'smtp';
+  return env.isTest ? 'log' : 'ethereal';
+}
+
 /**
- * Picks a transport once and reuses it:
- *  1. Real SMTP if SMTP_HOST is set (Gmail app password, Mailtrap, SendGrid SMTP, Resend SMTP...)
+ * SMTP transport, used only when no HTTPS email API is configured:
+ *  1. Real SMTP if SMTP_HOST is set (works locally; Render's free plan blocks SMTP ports)
  *  2. Otherwise an Ethereal sandbox inbox (free fake SMTP; preview URL printed in the console)
  *  3. Otherwise (offline / tests) a JSON transport that just logs.
  */
@@ -40,6 +55,61 @@ function getTransporter() {
   return transporterPromise;
 }
 
+async function postJson(url, headers, body) {
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', accept: 'application/json', ...headers },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(15_000),
+  });
+  if (!res.ok) throw new Error(`${url} responded ${res.status}: ${(await res.text()).slice(0, 300)}`);
+}
+
+/**
+ * Sends one email through whichever provider is configured.
+ * attachments: [{ filename, content: Buffer }]
+ */
+async function deliver({ to, subject, html, text, attachments = [] }) {
+  const provider = mailProvider();
+  const from = parseFrom(env.MAIL_FROM);
+
+  if (provider === 'brevo') {
+    await postJson(
+      'https://api.brevo.com/v3/smtp/email',
+      { 'api-key': env.BREVO_API_KEY },
+      {
+        sender: from,
+        to: [{ email: to }],
+        subject,
+        htmlContent: html,
+        textContent: text,
+        ...(attachments.length && { attachment: attachments.map((a) => ({ name: a.filename, content: a.content.toString('base64') })) }),
+      }
+    );
+    return;
+  }
+  if (provider === 'resend') {
+    await postJson(
+      'https://api.resend.com/emails',
+      { authorization: `Bearer ${env.RESEND_API_KEY}` },
+      {
+        from: `${from.name} <${from.email}>`,
+        to: [to],
+        subject,
+        html,
+        text,
+        ...(attachments.length && { attachments: attachments.map((a) => ({ filename: a.filename, content: a.content.toString('base64') })) }),
+      }
+    );
+    return;
+  }
+
+  const transporter = await getTransporter();
+  const info = await transporter.sendMail({ from: env.MAIL_FROM, to, subject, html, text, attachments });
+  const preview = nodemailer.getTestMessageUrl(info);
+  if (preview) console.log(`[mail] "${subject}" -> preview: ${preview}`);
+}
+
 const esc = (s = '') =>
   String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
@@ -69,7 +139,7 @@ function confirmationHtml(reg, event, orgName) {
         <tr><td style="color:#64748B;padding:6px 0">When</td><td>${esc(when)} (IST)</td></tr>
         <tr><td style="color:#64748B;padding:6px 0">Where</td><td>${esc(where || 'TBA')}</td></tr>
       </table>
-      <div style="text-align:center;margin:28px 0 8px"><img src="cid:ticket-qr" width="180" height="180" alt="QR code"/></div>
+      <div style="text-align:center;margin:28px 0 8px"><img src="${qrImageUrl(reg.registrationId)}" width="180" height="180" alt="QR code"/></div>
       <div style="text-align:center;font-size:12px;color:#64748B">Show this QR code at the entrance</div>
       <div style="text-align:center;margin-top:24px">
         <a href="${ticketUrl(reg.registrationId)}" style="background:${color};color:#fff;text-decoration:none;padding:12px 22px;border-radius:10px;font-weight:600;display:inline-block">View / download ticket</a>
@@ -82,20 +152,57 @@ function confirmationHtml(reg, event, orgName) {
 /** Never throws: a mail outage must not fail a registration. Returns true if sent. */
 export async function sendRegistrationEmail(reg, event, orgName) {
   try {
-    const transporter = await getTransporter();
-    const info = await transporter.sendMail({
-      from: env.MAIL_FROM,
+    await deliver({
       to: reg.email,
       subject: `You're registered: ${event.name} (${reg.registrationId})`,
       html: confirmationHtml(reg, event, orgName),
       text: `Hi ${reg.fullName}, you're registered for ${event.name}. Registration ID: ${reg.registrationId}. Ticket: ${ticketUrl(reg.registrationId)}`,
-      attachments: [{ filename: 'ticket-qr.png', content: await qrBuffer(reg.registrationId), cid: 'ticket-qr' }],
+      attachments: [{ filename: `ticket-${reg.registrationId}-qr.png`, content: await qrBuffer(reg.registrationId) }],
     });
-    const preview = nodemailer.getTestMessageUrl(info);
-    if (preview) console.log(`[mail] Confirmation for ${reg.registrationId}: ${preview}`);
     return true;
   } catch (err) {
     console.error('[mail] Failed to send confirmation:', err.message);
     return false;
+  }
+}
+
+const OTP_COPY = {
+  'verify-email': { subject: 'Your Eventora verification code', lead: 'Use this code to verify your email and finish creating your organization.' },
+  'reset-password': { subject: 'Your Eventora password reset code', lead: 'Use this code to reset your password. If you did not ask for this, you can ignore this email.' },
+};
+
+function otpHtml(code, purpose, minutes) {
+  const copy = OTP_COPY[purpose];
+  return `<!doctype html><html><body style="margin:0;background:#FAFAFA;font-family:Inter,Segoe UI,Helvetica,Arial,sans-serif;color:#171717">
+  <table width="100%" cellpadding="0" cellspacing="0" style="padding:32px 12px"><tr><td align="center">
+  <table width="480" cellpadding="0" cellspacing="0" style="max-width:480px;background:#fff;border:1px solid #E5E5E5;border-radius:14px">
+    <tr><td style="padding:32px">
+      <div style="font-size:15px;font-weight:700">Eventora</div>
+      <p style="margin:20px 0 0;font-size:15px;line-height:1.6;color:#404040">${copy.lead}</p>
+      <div style="margin:24px 0;padding:18px;background:#F5F5F5;border-radius:10px;text-align:center;font-family:Menlo,Consolas,monospace;font-size:32px;font-weight:700;letter-spacing:10px">${code}</div>
+      <p style="margin:0;font-size:13px;color:#737373">The code expires in ${minutes} minutes. Never share it with anyone.</p>
+    </td></tr>
+  </table></td></tr></table></body></html>`;
+}
+
+/**
+ * Sends a one-time code. Unlike the confirmation email this throws, so the API can tell the user
+ * the code could not be sent instead of leaving them waiting for an email that never comes.
+ */
+export async function sendOtpEmail(email, code, purpose, minutes) {
+  if (mailProvider() === 'ethereal' || mailProvider() === 'log') {
+    // No real email provider: keep the flow testable by printing the code in the server log.
+    console.log(`[mail] ${purpose} code for ${email}: ${code} (no email provider configured)`);
+  }
+  try {
+    await deliver({
+      to: email,
+      subject: OTP_COPY[purpose].subject,
+      html: otpHtml(code, purpose, minutes),
+      text: `${OTP_COPY[purpose].lead}\n\nYour code: ${code}\n\nIt expires in ${minutes} minutes.`,
+    });
+  } catch (err) {
+    console.error('[mail] Failed to send code:', err.message);
+    throw new ApiError(502, 'We could not send the code email right now. Please try again in a minute.');
   }
 }

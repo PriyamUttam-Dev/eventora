@@ -222,8 +222,10 @@ All routes are prefixed with `/api`. 🔒 = organizer session, 🛡 = admin sess
 
 | Method | Route | Description |
 |---|---|---|
-| POST | `/auth/register` | Organization signup (multipart, optional logo) |
+| POST | `/auth/register` | Organization signup (multipart, optional logo); emails a verification code |
 | POST | `/auth/login` · `/auth/logout` | Session cookie in / out |
+| POST | `/auth/verify-email` · `/auth/resend-code` | Confirm sign-up with the emailed 6-digit code / send a new one |
+| POST | `/auth/forgot-password` · `/auth/reset-password` | Email a reset code / set a new password with it |
 | GET / PATCH | `/auth/me` 🔒 | Current org / update profile |
 | POST | `/uploads` 🔒 | Image upload → `{ url }` |
 | GET | `/dashboard` 🔒 | Stats, upcoming/past events, recent registrations, 14-day trend |
@@ -304,6 +306,12 @@ A deeper walkthrough of every module, design decision and edge case is in [docs/
 
 ---
 
+### Email verification and password reset (OTP)
+
+* Sign-up creates the organization **unverified** and emails a 6-digit code; the session starts only after `POST /api/auth/verify-email`. Logging in to an unverified account returns `403 EMAIL_NOT_VERIFIED` and sends a fresh code.
+* `POST /api/auth/forgot-password` → code by email → `POST /api/auth/reset-password` sets the new password and logs you in. The response is identical for unknown emails (no account enumeration).
+* Codes expire after 10 minutes, are single-use, allow 5 wrong attempts, can be resent once a minute, and are stored only as an HMAC (never in plain text). Endpoints are rate limited.
+
 ## 7. Scripts
 
 | Command (repo root) | What it does |
@@ -331,6 +339,9 @@ The repo ships a [`render.yaml`](render.yaml) Blueprint. Render builds the React
 | `DEMO_EMBEDDED_DB=true` | runs the bundled MongoDB inside the service, so the demo needs no database account |
 | `SEED_ON_EMPTY=true` | creates the demo organization, events and admin on boot |
 
-**Demo-mode trade-offs.** The free plan sleeps after ~15 minutes idle (the first request then takes up to a minute), and every restart resets the data back to the demo seed. Uploaded images are also lost on restart.
+**Database.** Set `MONGO_URI` to a MongoDB Atlas connection string and data persists across restarts and redeploys (demo data is seeded only into an empty database). Without it, `DEMO_EMBEDDED_DB=true` runs a throwaway MongoDB inside the service that resets on every restart. Uploaded images and documents are stored in MongoDB too (GridFS), so they persist whenever the database does.
 
-**Persistent data.** Create a free MongoDB Atlas cluster, add `MONGO_URI` in the Render dashboard and set `DEMO_EMBEDDED_DB=false`. Set `SMTP_*` to send real email; without it, confirmation emails go to an Ethereal sandbox and the preview link is printed in the logs.
+**Email (OTP codes and tickets).** Render's free plan blocks outbound SMTP, so the server sends email over HTTPS: set `BREVO_API_KEY` (free: 300 emails/day) or `RESEND_API_KEY`, plus `MAIL_FROM` set to a sender address verified with that provider. `SMTP_*` still works where SMTP is allowed (e.g. locally). With no provider, emails go to an Ethereal sandbox and one-time codes are printed in the server log. `GET /api/health` reports which database and mail provider are active.
+
+**Free plan.** The service sleeps after ~15 minutes idle; the first request then takes up to a minute.
+

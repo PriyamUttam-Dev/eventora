@@ -48,6 +48,13 @@ export const loginSchema = z.object({
   password: z.string().min(1, 'Password is required'),
 });
 
+const otpCode = z.string().trim().regex(/^\d{6}$/, 'Enter the 6-digit code');
+const emailField = z.string().trim().toLowerCase().email('Enter a valid email address');
+export const emailOnlySchema = z.object({ email: emailField });
+export const verifyOtpSchema = z.object({ email: emailField, code: otpCode });
+export const resendCodeSchema = z.object({ email: emailField, purpose: z.enum(['verify-email', 'reset-password']) });
+export const resetPasswordSchema = z.object({ email: emailField, code: otpCode, password });
+
 export const profileSchema = signupSchema.omit({ password: true, email: true }).partial();
 
 /* ---------- events ---------- */

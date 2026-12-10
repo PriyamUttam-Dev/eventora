@@ -10,6 +10,7 @@ import { MongoMemoryServer } from 'mongodb-memory-server';
 import { createApp } from '../src/app.js';
 import { ensureAdmin } from '../src/services/seed.js';
 import { Event } from '../src/models/Event.js';
+import { testCodes } from '../src/services/otp.js';
 
 let mongo;
 let app;
@@ -37,10 +38,17 @@ function eventBody(overrides = {}) {
   };
 }
 
+const codeFor = (email, purpose = 'verify-email') => testCodes.get(`${purpose}:${email}`);
+
+/** Signs up and enters the emailed code, like a real user. Returns a logged-in agent. */
 async function signup(n) {
   const agent = request.agent(app);
   const res = await agent.post('/api/auth/register').send(org(n));
   assert.equal(res.status, 201, JSON.stringify(res.body));
+  assert.equal(res.body.verificationRequired, true);
+  const email = org(n).email;
+  const verified = await agent.post('/api/auth/verify-email').send({ email, code: codeFor(email) });
+  assert.equal(verified.status, 200, JSON.stringify(verified.body));
   return agent;
 }
 
@@ -71,6 +79,88 @@ before(async () => {
 after(async () => {
   await mongoose.disconnect();
   await mongo.stop();
+});
+
+describe('email OTP', () => {
+  test('a new account cannot log in until the emailed code is entered', async () => {
+    const agent = request.agent(app);
+    const body = org(50);
+    assert.equal((await agent.post('/api/auth/register').send(body)).status, 201);
+    assert.equal((await agent.get('/api/auth/me')).status, 401, 'no session before verification');
+
+    const login = await agent.post('/api/auth/login').send({ email: body.email, password: body.password });
+    assert.equal(login.status, 403);
+    assert.equal(login.body.errors.code, 'EMAIL_NOT_VERIFIED');
+
+    const bad = await agent.post('/api/auth/verify-email').send({ email: body.email, code: '000000' === codeFor(body.email) ? '111111' : '000000' });
+    assert.equal(bad.status, 400);
+
+    const ok = await agent.post('/api/auth/verify-email').send({ email: body.email, code: codeFor(body.email) });
+    assert.equal(ok.status, 200);
+    assert.equal((await agent.get('/api/auth/me')).status, 200);
+
+    // A code works once only.
+    const reuse = await request(app).post('/api/auth/verify-email').send({ email: body.email, code: codeFor(body.email) });
+    assert.equal(reuse.status, 400);
+  });
+
+  test('five wrong codes burn the code', async () => {
+    const body = org(51);
+    await request(app).post('/api/auth/register').send(body);
+    const real = codeFor(body.email);
+    const wrong = real === '123456' ? '654321' : '123456';
+    for (let i = 0; i < 5; i += 1) {
+      assert.equal((await request(app).post('/api/auth/verify-email').send({ email: body.email, code: wrong })).status, 400);
+    }
+    const late = await request(app).post('/api/auth/verify-email').send({ email: body.email, code: real });
+    assert.equal(late.status, 400, 'even the right code fails after too many attempts');
+  });
+
+  test('resend is rate limited to one code a minute', async () => {
+    const body = org(52);
+    await request(app).post('/api/auth/register').send(body);
+    const res = await request(app).post('/api/auth/resend-code').send({ email: body.email, purpose: 'verify-email' });
+    assert.equal(res.status, 429);
+  });
+
+  test('forgot password: same answer for unknown emails, and the code resets the password', async () => {
+    await signup(53);
+    const email = org(53).email;
+    const known = await request(app).post('/api/auth/forgot-password').send({ email });
+    const unknown = await request(app).post('/api/auth/forgot-password').send({ email: 'nobody@test.dev' });
+    assert.equal(known.status, 200);
+    assert.equal(unknown.status, 200);
+    assert.equal(known.body.message, unknown.body.message);
+
+    const agent = request.agent(app);
+    const reset = await agent
+      .post('/api/auth/reset-password')
+      .send({ email, code: codeFor(email, 'reset-password'), password: 'NewPassw0rd' });
+    assert.equal(reset.status, 200, JSON.stringify(reset.body));
+    assert.equal((await agent.get('/api/auth/me')).status, 200, 'reset logs you in');
+
+    assert.equal((await request(app).post('/api/auth/login').send({ email, password: org(53).password })).status, 401);
+    assert.equal((await request(app).post('/api/auth/login').send({ email, password: 'NewPassw0rd' })).status, 200);
+  });
+});
+
+describe('uploads', () => {
+  test('images are stored in MongoDB and served back; other types are rejected', async () => {
+    const agent = await signup(60);
+    // Smallest valid PNG (1x1 transparent pixel).
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64');
+    const up = await agent.post('/api/uploads').attach('file', png, { filename: 'pixel.png', contentType: 'image/png' });
+    assert.equal(up.status, 201, JSON.stringify(up.body));
+    assert.match(up.body.url, /^\/uploads\/[\w-]+\.png$/);
+
+    const got = await request(app).get(up.body.url);
+    assert.equal(got.status, 200);
+    assert.equal(got.headers['content-type'], 'image/png');
+    assert.equal(Buffer.compare(got.body, png), 0);
+
+    const svg = await agent.post('/api/uploads').attach('file', Buffer.from('<svg/>'), { filename: 'x.svg', contentType: 'image/svg+xml' });
+    assert.equal(svg.status, 400);
+  });
 });
 
 describe('authentication', () => {

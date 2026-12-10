@@ -32,8 +32,20 @@ export function AuthProvider({ children }) {
     return data.organization;
   }, []);
 
+  // Sign-up creates an unverified account and emails a code; there's no session until verifyEmail.
   const signup = useCallback(async (formData) => {
     const { data } = await api.post('/auth/register', formData);
+    return data; // { verificationRequired, email }
+  }, []);
+
+  const verifyEmail = useCallback(async (email, code) => {
+    const { data } = await api.post('/auth/verify-email', { email, code });
+    setOrg(data.organization);
+    return data.organization;
+  }, []);
+
+  const resetPassword = useCallback(async (email, code, password) => {
+    const { data } = await api.post('/auth/reset-password', { email, code, password });
     setOrg(data.organization);
     return data.organization;
   }, []);
@@ -43,7 +55,10 @@ export function AuthProvider({ children }) {
     setOrg(null);
   }, []);
 
-  const value = useMemo(() => ({ org, setOrg, loading, login, signup, logout, refresh }), [org, loading, login, signup, logout, refresh]);
+  const value = useMemo(
+    () => ({ org, setOrg, loading, login, signup, verifyEmail, resetPassword, logout, refresh }),
+    [org, loading, login, signup, verifyEmail, resetPassword, logout, refresh]
+  );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

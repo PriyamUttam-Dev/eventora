@@ -6,6 +6,7 @@ import { validate } from '../middleware/validate.js';
 import { loadOwnedEvent } from '../middleware/ownedEvent.js';
 import { imageUpload, registrationUpload } from '../middleware/upload.js';
 import * as S from '../validators/schemas.js';
+import { mailProvider } from '../services/mailer.js';
 import * as auth from '../controllers/authController.js';
 import * as dashboard from '../controllers/dashboardController.js';
 import * as events from '../controllers/eventController.js';
@@ -21,11 +22,19 @@ const limiter = (max, minutes = 15) =>
 const authLimiter = limiter(20);
 const registerLimiter = limiter(30, 10);
 
-router.get('/health', (_req, res) => res.json({ ok: true, time: new Date().toISOString() }));
+router.get('/health', (_req, res) =>
+  res.json({ ok: true, time: new Date().toISOString(), db: env.MONGO_URI ? 'external' : 'embedded', mail: mailProvider() })
+);
 
 /* ---------- Organization auth ---------- */
 router.post('/auth/register', authLimiter, imageUpload.single('logo'), validate(S.signupSchema), auth.register);
 router.post('/auth/login', authLimiter, validate(S.loginSchema), auth.login);
+// Email one-time codes: verify a new account, and reset a forgotten password.
+const otpLimiter = limiter(10);
+router.post('/auth/verify-email', otpLimiter, validate(S.verifyOtpSchema), auth.verifyEmail);
+router.post('/auth/resend-code', otpLimiter, validate(S.resendCodeSchema), auth.resendCode);
+router.post('/auth/forgot-password', otpLimiter, validate(S.emailOnlySchema), auth.forgotPassword);
+router.post('/auth/reset-password', otpLimiter, validate(S.resetPasswordSchema), auth.resetPassword);
 router.post('/auth/logout', auth.logout);
 router.get('/auth/me', requireOrg, auth.me);
 router.patch('/auth/me', requireOrg, imageUpload.single('logo'), validate(S.profileSchema), auth.updateProfile);
@@ -66,6 +75,7 @@ router.post('/public/events/:slug/register', registerLimiter, registrationUpload
 router.post('/public/events/:slug/report', limiter(10), validate(S.reportSchema), pub.reportEvent);
 router.get('/public/registrations/:registrationId', pub.getPublicRegistration);
 router.get('/public/registrations/:registrationId/ticket.pdf', pub.downloadTicket);
+router.get('/public/registrations/:registrationId/qr.png', pub.ticketQr);
 
 /* ---------- Platform admin ---------- */
 router.post('/admin/login', authLimiter, validate(S.loginSchema), admin.adminLogin);

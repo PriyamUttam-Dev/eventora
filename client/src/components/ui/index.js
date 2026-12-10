@@ -5,3 +5,4 @@ export { Badge, StatusBadge } from './Badge';
 export { Modal, ConfirmDialog } from './Modal';
 export { ImageUpload } from './ImageUpload';
 export { AnimatedNumber, StatCard } from './Stat';
+export { OtpInput } from './OtpInput';
