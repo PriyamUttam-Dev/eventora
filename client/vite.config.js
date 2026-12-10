@@ -11,7 +11,7 @@ export default defineConfig({
         // Long-lived vendor chunks: cached by browsers across deploys of our own code.
         manualChunks: {
           react: ['react', 'react-dom', 'react-router-dom'],
-          motion: ['framer-motion'],
+          motion: ['motion', 'framer-motion'],
         },
       },
     },
