@@ -25,14 +25,19 @@ export const env = {
 
   // Empty in development = start an embedded MongoDB automatically.
   MONGO_URI: process.env.MONGO_URI || '',
+  // Lets a hosted demo (e.g. Render free plan) run the embedded MongoDB in production.
+  // Data lives only as long as the process, and demo data is re-seeded on every boot.
+  DEMO_EMBEDDED_DB: process.env.DEMO_EMBEDDED_DB === 'true',
 
   JWT_SECRET: required('JWT_SECRET', 'dev-only-insecure-secret-change-me'),
   JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || '7d',
 
   // Comma separated list of origins allowed to call the API with cookies.
-  CLIENT_URL: (process.env.CLIENT_URL || 'http://localhost:5173').split(',').map((s) => s.trim()),
+  // RENDER_EXTERNAL_URL is set by Render automatically, so a single-service deploy needs no extra config.
+  CLIENT_URL: (process.env.CLIENT_URL || process.env.RENDER_EXTERNAL_URL || 'http://localhost:5173').split(',').map((s) => s.trim()),
   // Base URL used inside emails / QR codes for public links.
-  PUBLIC_APP_URL: process.env.PUBLIC_APP_URL || process.env.CLIENT_URL?.split(',')[0] || 'http://localhost:5173',
+  PUBLIC_APP_URL:
+    process.env.PUBLIC_APP_URL || process.env.CLIENT_URL?.split(',')[0] || process.env.RENDER_EXTERNAL_URL || 'http://localhost:5173',
 
   // "none" is needed when the frontend and API live on different domains (Vercel + Render).
   COOKIE_SAMESITE: process.env.COOKIE_SAMESITE || 'lax',

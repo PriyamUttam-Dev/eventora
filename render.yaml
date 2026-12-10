@@ -1,0 +1,23 @@
+# Render Blueprint: one free web service that serves both the API and the built React app.
+# Out of the box it runs a throwaway embedded MongoDB (demo data is re-seeded on every boot).
+# For persistent data, add a MONGO_URI (MongoDB Atlas) in the Render dashboard and set DEMO_EMBEDDED_DB to false.
+services:
+  - type: web
+    name: eventora
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm --prefix server ci && npm --prefix client ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DEMO_EMBEDDED_DB
+        value: "true"
+      - key: SEED_ON_EMPTY
+        value: "true"
