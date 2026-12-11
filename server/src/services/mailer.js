@@ -5,6 +5,9 @@ import { qrBuffer, qrImageUrl, ticketUrl } from './ticket.js';
 
 let transporterPromise = null;
 
+// A blocked SMTP port must fail fast instead of hanging the HTTP request for minutes.
+const SMTP_TIMEOUTS = { connectionTimeout: 10_000, greetingTimeout: 10_000, socketTimeout: 20_000 };
+
 /** "Eventora <no-reply@x.com>" -> { name: 'Eventora', email: 'no-reply@x.com' } */
 function parseFrom(from) {
   const m = /^\s*"?([^"<]*?)"?\s*<([^>]+)>\s*$/.exec(from);
@@ -16,7 +19,9 @@ export function mailProvider() {
   if (env.BREVO_API_KEY) return 'brevo';
   if (env.RESEND_API_KEY) return 'resend';
   if (env.SMTP_HOST) return 'smtp';
-  return env.isTest ? 'log' : 'ethereal';
+  // Ethereal is SMTP too, and hosts like Render's free plan block SMTP ports, so in production
+  // with no provider configured we only log (the one-time code is printed in the server log).
+  return env.isTest || env.isProd ? 'log' : 'ethereal';
 }
 
 /**
@@ -34,9 +39,10 @@ function getTransporter() {
         port: env.SMTP_PORT,
         secure: env.SMTP_PORT === 465,
         auth: { user: env.SMTP_USER, pass: env.SMTP_PASS },
+        ...SMTP_TIMEOUTS,
       });
     }
-    if (!env.isTest) {
+    if (mailProvider() === 'ethereal') {
       try {
         const account = await nodemailer.createTestAccount();
         console.log(`[mail] Using Ethereal sandbox inbox: ${account.user}`);
@@ -45,6 +51,7 @@ function getTransporter() {
           port: account.smtp.port,
           secure: account.smtp.secure,
           auth: { user: account.user, pass: account.pass },
+          ...SMTP_TIMEOUTS,
         });
       } catch {
         console.warn('[mail] Could not create Ethereal account, emails will only be logged');
