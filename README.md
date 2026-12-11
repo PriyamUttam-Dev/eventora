@@ -341,7 +341,7 @@ The repo ships a [`render.yaml`](render.yaml) Blueprint. Render builds the React
 
 **Database.** Set `MONGO_URI` to a MongoDB Atlas connection string and data persists across restarts and redeploys (demo data is seeded only into an empty database). Without it, `DEMO_EMBEDDED_DB=true` runs a throwaway MongoDB inside the service that resets on every restart. Uploaded images and documents are stored in MongoDB too (GridFS), so they persist whenever the database does.
 
-**Email (OTP codes and tickets).** Render's free plan blocks outbound SMTP, so the server sends email over HTTPS: set `BREVO_API_KEY` (free: 300 emails/day) or `RESEND_API_KEY`, plus `MAIL_FROM` set to a sender address verified with that provider. `SMTP_*` still works where SMTP is allowed (e.g. locally). With no provider, emails go to an Ethereal sandbox and one-time codes are printed in the server log. `GET /api/health` reports which database and mail provider are active.
+**Email (OTP codes and tickets).** Render's free plan blocks outbound SMTP, so the server sends email over HTTPS: set `BREVO_API_KEY` (free: 300 emails/day) or `RESEND_API_KEY`, plus `MAIL_FROM` set to a sender address verified with that provider. `SMTP_*` still works where SMTP is allowed (e.g. locally). With no provider, production only logs emails (one-time codes appear in the Render logs), and local development uses an Ethereal sandbox inbox. `GET /api/health` reports which database and mail provider are active.
 
 **Free plan.** The service sleeps after ~15 minutes idle; the first request then takes up to a minute.
 
